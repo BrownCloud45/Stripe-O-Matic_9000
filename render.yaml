@@ -1,0 +1,23 @@
+# Render Blueprint — New → Blueprint, pick this repository.
+services:
+  - type: web
+    name: stripe-o-matic-9000
+    runtime: node
+    plan: standard            # 2 GB RAM; plan-sheet rendering needs more than the 512 MB "starter"
+    region: oregon
+    buildCommand: npm install --omit=dev --no-audit --no-fund
+    startCommand: node server/server.js
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: DATA_DIR
+        value: /var/data       # everything the app saves lives on the persistent disk below
+      - key: PLAN_TILE_WORKERS
+        value: "1"
+      - key: INITIAL_PASSWORD   # starting password for the built-in accounts on a brand-new database (not "password" on the internet)
+        sync: false
+    disk:
+      name: stripe-o-matic-data
+      mountPath: /var/data
+      sizeGB: 10

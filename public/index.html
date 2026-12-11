@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Stripe-O-Matic 9000 · Take-off & Quoting</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 28'%3E%3Crect width='26' height='28' rx='5' fill='%23171e23'/%3E%3Crect x='3' y='7' width='20' height='4' rx='1' fill='%23ddf47b'/%3E%3Crect x='3' y='17' width='20' height='4' rx='1' fill='%23ddf47b'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/vendor/leaflet/leaflet.css">
+  <link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+  <header class="app-header">
+    <a class="brand" href="#/bids" aria-label="Stripe-O-Matic 9000 home">
+      <span class="brand-mark"><i></i><i></i></span>
+      <span class="brand-name">STRIPE-O-MATIC <b>9000</b></span>
+    </a>
+    <div class="org" id="org-name">—</div>
+    <nav class="primary-nav" id="primary-nav">
+      <a href="#/bids" data-nav="bids">Bid Schedule</a>
+      <a href="#/calendar" data-nav="calendar">Calendar</a>
+      <a href="#/projects" data-nav="projects">Projects</a>
+      <a href="#/takeoff" data-nav="takeoff">Take-off</a>
+      <a href="#/plans" data-nav="plans">Plans</a>
+      <a href="#/quantities" data-nav="quantities">Quantities</a>
+      <a href="#/quote" data-nav="quote">Quote</a>
+      <a href="#/jobs" data-nav="jobs">Jobs</a>
+      <a href="#/logs" data-nav="logs">Quote Log</a>
+      <a href="#/admin" data-nav="admin">Admin</a>
+    </nav>
+    <div class="project-search">
+      <svg viewBox="0 0 24 24" class="ico"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+      <input id="project-search" placeholder="Search projects..." autocomplete="off">
+      <div class="project-search-results" id="project-search-results" hidden></div>
+    </div>
+    <div class="account">
+      <span class="env">ESTIMATOR WORKSPACE</span>
+      <a class="help" href="#/help" title="Help"><svg viewBox="0 0 24 24" class="ico"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17h.01"/></svg></a>
+      <button class="avatar" id="avatar" type="button">—</button>
+    </div>
+  </header>
+  <div class="project-banner" id="project-banner"></div>
+  <main id="app"></main>
+  <div id="toast" class="toast" hidden></div>
+
+  <script src="/vendor/leaflet/leaflet.js"></script>
+  <script src="/vendor/esri-leaflet/esri-leaflet.js"></script>
+  <script src="/vendor/jszip/jszip.min.js"></script>
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>

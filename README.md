@@ -1,0 +1,147 @@
+# Stripe-O-Matic 9000 — striping & signage take-off and quoting
+
+A small web app for PCI estimators. You measure striping, markings, markers and signs on aerial imagery or on PDF, DWG and DXF plans, and it produces quantity quotes in the same layout as the estimating workbook's **Quote** tab. Pricing is handled in a separate module; Stripe-O-Matic deals in quantities only.
+
+## Run it
+
+Requires **Node.js 18 or newer** (`node -v` to check).
+
+```bash
+cd ~/Projects/Stripe-O-Matic_9000/app
+npm install        # first time, and again after an update that adds packages
+npm start          # → http://localhost:8080
+```
+
+Or run `./start.sh`, which does both steps.
+
+Other people on the office network can open `http://<this-computer's-IP>:8080`. To change the port, run `PORT=3000 npm start`.
+
+All data is stored in `data/db.json`: items, settings and projects. A dated copy goes into `data/backups/` once a day, and the last 30 are kept. To start over, delete `db.json` and the app rebuilds it from `data/seed.json`.
+
+## Hosting on Render
+
+`render.yaml` sets up a Render web service with a persistent disk for all saved data (`DATA_DIR=/var/data`).
+
+1. Put this folder in a **private** GitHub repository. `.gitignore` keeps the database, plans and backups out of it.
+2. In Render, choose **New → Blueprint**, pick the repository, and enter an `INITIAL_PASSWORD`.
+3. When the service is live, sign in as `kr` with that password. Then go to Admin → Company → **Restore from backup…** and upload a backup made on your PC (Admin → Company → **Download backup**).
+
+The disk needs a paid instance, because free instances have no persistent disk and go to sleep. The 2 GB *Standard* size is recommended; plan-sheet rendering can run out of memory at 512 MB.
+
+| Setting | What it does |
+|---|---|
+| `DATA_DIR` | Where the app saves data. The default is `./data`. |
+| `PLAN_TILE_WORKERS` | How many plan sheets render at once. Use 1 on small servers. |
+| `INITIAL_PASSWORD` | The starting password for built-in accounts on a brand-new database. |
+| `PORT` | The port the app listens on. |
+
+## Signing in
+
+Everyone has their own account (roles: Estimator, Office, Administrator). Usernames are the estimator initials in lower case — **jv, fv, eg, gj, kr, ca** — and every password starts as **`password`**. The first sign-in asks you to choose your own. **kr** is the administrator: Admin → **Users** adds people, resets passwords (back to `password`), changes roles or disables an account. Preferences (mouse buttons, zoom speed) are saved with each account, so they follow you to any computer.
+
+## Pages
+
+| Page | What it's for |
+|---|---|
+| **Bid Schedule** (home page) | The shared bid schedule: due dates, times, PM, job, agency, resource, engineer's estimate, PCI quote, low bidder, low sub and notes, grouped by day. Click a job description to start or open its quote. *Summary* shows quotes and wins by PM. Administrators can import the bid schedule workbook (`PCI_Estimating_Bid Schedule.xlsx`). |
+| **Calendar** | Each user's bid due dates and meetings from the Bid Schedule, plus their own events. There's also a private subscribe link for Outlook or phone calendars. |
+| **Projects** | List of quotes with status (Draft / Submitted / Won / Lost). New, duplicate, delete. |
+| **Take-off** (aerial) | Search a location, pick a detail and draw on imagery or maps. Lines are LF, areas are SF, clicks are EA. Measurements are grouped by bid schedule: **+ Schedule** adds one, right-click a tab to rename / remove it, right-click a measurement or detail to move it to another schedule. |
+| **Plans** | Upload PDF, DWG or DXF plans and take off on the sheets with the same tools, items and bid schedules. DWG/DXF drawings are plotted from model space at their real units, so their scale is set automatically; PDF sheets get their scale set per sheet. |
+| **Quantities** | Every take-off measurement in a spreadsheet-style table: edit schedule, detail, location, multiplier, quantity and note in place; add typed-in rows (negative to deduct); move rows between bid schedules; per-schedule totals; CSV export. |
+| **Quote** | Header, bid schedules (lump sum or itemized), other bid items such as mobilization and traffic control, the addenda acknowledgement (pick 1–10), and the inclusions/exclusions text. Downloads as Excel; prints to PDF. |
+| **Jobs** | Work orders built from a quote and its take-off: header, items by schedule, measure / notes, and quantities by location. Download Excel uses the company's work order master; print to PDF. Open to every account. |
+| **Quote Log** | Every estimator's log: numbers issued, totals, status, and gaps. Everyone can view all logs; you can edit only your own (administrators can edit all). |
+| **Admin** (administrators) | Item catalog (no prices; **Clear catalog** empties it to start over, keeping a backup in `data/backups`). Also company letterhead, default quote text, take-off rules (RPM overage, default adhesive), imagery API keys, company map layers, and user accounts. |
+
+## Map controls
+
+| Action | How |
+|---|---|
+| Pan | **Middle mouse button** drag, always. Right-drag and left-drag panning are options in **Preferences** |
+| Zoom | Mouse wheel = your **zoom speed** (Preferences, default 0.5 level per click) · **Shift + wheel** = a quarter of that |
+| Switch item | **Right-click the map** (or press-and-hold, if right-click is set to finish) → search for another detail · right-click a detail in *Project take-off* → **Add to this Measurement** |
+| Draw | Left-click points, double-click / Enter to finish, Backspace removes last point |
+
+Lines draw in the detail's line color with a 1 px black outline. Details set to **Skip** draw dashed at their real stripe / gap length (default 12′ / 36′); set color and line style per item in Admin. Each item can also have a 48 × 48 SVG icon (Admin → item → Icon), stored in `data/icons/`.
+
+## Bid Schedule and Calendar
+
+* **Import:** Bid Schedule → **Import Excel** (administrators) reads the bid schedule workbook. It uses any sheet whose header row has DATE, TIME, PM, JOB DESCRIPTION, AGENCY, RESOURCE, TYPE, ENG. ESTIMATE, PCI QUOTE, LOW BIDDER, LOW SUB, LOW SUB QUOTE and NOTES.
+  * Weekday divider rows and the legend are skipped.
+  * Green rows and descriptions starting with Q&A, PRE BID, JOB WALK or MANDATORY become meetings.
+  * Other fill colors are kept as the row color.
+  * A year typed with an extra digit (20026) takes the year of the row above.
+  * Re-importing updates rows with the same date, time, description and agency, and adds the rest.
+* **Starting a quote:** clicking a job description creates the project in the PM's quote log and links it to the row. Office accounts can view and edit the schedule but can't start quotes.
+* **Calendar feed:** `/cal/<private token>.ics` lists the user's bids, with a reminder 2 hours before each is due, plus their meetings and events. Outlook desktop and phones on the office network can subscribe to it. Google Calendar and Outlook.com need the app reachable from the internet.
+
+## Jobs (work orders)
+
+Jobs → **New work order**, or **Work order** on a project's Quote page. The work order is filled in from the quote:
+
+* **Lines.** Each take-off detail becomes an item line, using the quote's item numbers and descriptions on itemized schedules. RPMs are listed by type and removals are included; layout is left off.
+* **Schedules.** Multiple bid schedules get *SCHEDULE A / B* headings.
+* **Other bid items.** Mobilization and traffic control are copied only if you tick *Include other bid items*.
+* **PM and super.** The PM is the quote's estimator, and the superintendent defaults from Admin → Company → **Work orders** (FV, JV, KR → JD; everyone else → JZ, as in the master's formula).
+* **Your edits.** Everything is editable once the job exists. **Rebuild items** re-reads the quote and take-off and keeps the header, contacts and notes.
+* **Breakdown.** *Quantities by location* totals each measured detail by its take-off location and fills the **Quantities** sheet. More than 13 details or 21 locations spill onto extra Quantities sheets.
+
+**Download Excel** writes into the work order master (`server/templates/work-order-master.xlsx`, WORK ORDER MASTER 2026 V2). Admin → Company → Work orders can upload a newer master, as long as it keeps the same cell layout. Jobs with more than 22 lines get extra item rows.
+
+**Office** accounts (Admin → Users → role *Office*) are for staff who aren't estimators. They see Jobs and the Quote Log, can create and edit work orders, and can't change projects or quotes.
+
+## Preferences (per user)
+
+Click your initials (top right) or the gear in the take-off rail. Saved with your account:
+
+* **Left mouse button** — *Draw only* (default) or *Draw and pan* (click adds points, click-drag pans).
+* **Right mouse button** — *Pan* (right-drag pans, right-click opens the menu) or *Finish measurement* (right-click finishes the line/area; press and hold opens the menu).
+* **Zoom speed** — 0.1 to 1 zoom level per wheel click.
+* Change password · Sign out.
+
+## PDF plans
+
+Take-off → **Plans** → *Upload PDF plans…* (multi-page sets are fine). The sheet replaces the aerial; the same tools, menus and items work on it, and sheet measurements roll into the same schedules and quote as map measurements.
+
+* **Set scale** on each sheet before measuring: pick the printed scale (engineering 1" = 10'…200', architectural 1/16"…1" = 1'-0", or custom), or **Measure** a known dimension and type its length (e.g. `400`, `12'6"`). Tick *Apply to every sheet* for sets drawn at one scale. Printed scales assume full-size PDFs; for half-size sets, measure.
+* Changing a sheet's scale re-calculates everything already drawn on it.
+* ‹ › or PgUp / PgDn change sheets; **Map** returns to the aerial. Clicking a plan measurement in the list jumps to its sheet.
+* PDFs are stored in `data/plans/` on the server.
+* **Fast sheets.** After upload, the server renders every sheet into a tile pyramid: 512 px WebP tiles, about 270 dpi for 36×24 sheets and 540 dpi for 11×17. It does this in background worker threads with MuPDF and sharp, which `npm install` adds. The current sheet and its neighbours go first; *Optimizing n/N* in the sheet bar shows progress. Until a sheet is ready it renders in the browser as before. Once it's ready, panning, zooming and changing sheets work like the aerial imagery: the browser caches the tiles, and the next and previous sheets are pre-loaded. Zooming in past the tile resolution switches to vector rendering for sharp linework. Plans uploaded earlier are prepared the first time they're opened. Tiles live next to the PDF in `data/plans/<project>/<plan>.tiles/`.
+
+## Quote numbers
+
+Admin → Company & quote text → **Quote numbering**: one company log, or a separate log per estimator. New projects always draw from the signed-in estimator's log (administrators can pick any). In per-estimator mode each estimator has a first digit, digit count and next number (PCI: JV 1xxxx, FV 2xxxx, EG 3xxxxx, GJ 4xxxx, KR 5xxxx, CA 6xxxx). Numbers already used by a project are skipped. The estimator's name, email and phone print on the quote; tick **Sig.** only for estimators whose signature image is in `public/img/signature.jpg`.
+
+## Imagery & map data
+
+* **No key needed:** Esri World Imagery, Esri Clarity (high-res), USGS NAIP, Esri streets, OpenStreetMap. Address search uses the Esri World Geocoder, with OpenStreetMap as a fallback.
+* **Mapbox Satellite / Satellite Streets / Streets:** add a free Mapbox access token in Admin → Imagery. Sign up at mapbox.com and copy the *Default public token* (`pk.…`). The free allowance is 750,000 satellite tiles and 200,000 street-style tiles a month.
+* **Google Satellite / Hybrid / Roadmap:** add a Google Maps Platform key in Admin → Imagery, with the **Map Tiles API** enabled. Google charges per session above its free tier.
+* **ArcGIS / county GIS:** use *Add layer* and paste any ArcGIS REST MapServer, ImageServer or FeatureServer URL. WMS and XYZ tile URLs work the same way. A layer can be added to one project or saved for every project.
+* **Google Earth:** import `.kml` / `.kmz` files, either as a reference layer to trace or converted directly into measurements. Export the take-off as KML to check it in Google Earth. *Open in Google Earth* in the status bar opens the current view there.
+
+## Automatic quantities
+
+The schedule options add these automatically:
+
+* **RPMs:** LF ÷ the detail's RPM spacing × the overage factor (default 1.10).
+* **Layout:** the LF of all striping.
+* **Removals:** quantity × removal SF ratio.
+
+Pricing, sliding-scale prices and minimum charges were removed in version 10 (pricing moves to its own module). The first start after updating keeps a copy of the old database in `data/backups/db-before-pricing-removal-….json`.
+
+## Updating the catalog from a workbook
+
+Use Admin → **Import workbook** and choose any estimating workbook. It reads the `ITEMS` tab: new codes are added and RPM spacing is updated for codes the app already has. **Import / Export CSV** handles bulk edits in Excel.
+
+## Files
+
+```
+server/        Express API, JSON store, Excel quote writer
+public/        Browser app (no build step)
+  js/estimate.js   quantity logic, shared with the server
+data/seed.json     starting catalog + quote text, extracted from the Jurupa Valley workbook
+scripts/extract_seed.py   rebuilds seed.json from a workbook (python3 + openpyxl)
+```

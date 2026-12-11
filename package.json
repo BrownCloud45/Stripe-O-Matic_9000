@@ -1,0 +1,26 @@
+{
+  "name": "stripe-o-matic-9000",
+  "version": "1.0.0",
+  "description": "Striping & signage take-off and quoting",
+  "main": "server/server.js",
+  "scripts": {
+    "start": "node server/server.js"
+  },
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@mlightcad/libredwg-web": "0.9.11",
+    "esri-leaflet": "^3.0.19",
+    "exceljs": "^4.4.0",
+    "express": "^5.3.0",
+    "jszip": "^3.10.2",
+    "leaflet": "^1.9.4",
+    "mupdf": "1.28.1",
+    "pdfjs-dist": "^4.10.38",
+    "sharp": "0.34.5"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  }
+}
