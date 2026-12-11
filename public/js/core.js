@@ -226,7 +226,7 @@ export async function openPreferences() {
         <span class="help-text">Shift + wheel zooms at a quarter of this speed.</span></div>
       <div class="field"><span class="field-label">Item hotkeys</span>
         <div id="hk-list" class="hk-list"></div>
-        <span class="help-text">Assign in Take-off or Plans: right-click a detail in the item list (or hover a search result and press Shift+Enter) → <b>Assign hotkey</b>. Pressing the key picks that item and starts drawing it.</span></div>`,
+        <span class="help-text">Assign in Aerial or Plans: right-click a detail in the item list (or hover a search result and press Shift+Enter) → <b>Assign hotkey</b>. Pressing the key picks that item and starts drawing it.</span></div>`,
     submitLabel: 'Save preferences',
     onOpen: (form, close) => {
       const list = form.querySelector('#hk-list');

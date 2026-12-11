@@ -1028,6 +1028,15 @@ export async function renderTakeoff(root, id, mode = 'aerial') {
       return words.every(w => hay.includes(w));
     }).sort((a, b) => (a.code.toLowerCase().startsWith(q) ? -1 : 0) - (b.code.toLowerCase().startsWith(q) ? -1 : 0)).slice(0, 60);
   }
+  /** Why a detail search came back empty: the catalog may only hold items that can't be drawn. */
+  function noMatchNote(text) {
+    if (String(text || '').trim()) return 'No matching details';
+    const auto = state.items.filter(i => i.active && i.auto).length;
+    const inactive = state.items.filter(i => !i.active).length;
+    if (!state.items.length) return 'The item catalog is empty. Add items in Admin → Items.';
+    const why = [auto && `${auto} marked <b>Calculated automatically</b>`, inactive && `${inactive} inactive`].filter(Boolean).join(' and ');
+    return `No drawable details. The catalog has ${state.items.length} item${state.items.length === 1 ? '' : 's'}${why ? `: ${why}` : ''}. Those are hidden here. In Admin → Items, turn off <b>Calculated automatically</b> (or mark the item active) for anything you draw.`;
+  }
   function itemThumb(i, size = 28) {
     return i.icon
       ? `<img class="ithumb" src="${itemIconUrl(i)}" alt="" style="width:${size}px;height:${size}px">`
@@ -1109,7 +1118,7 @@ export async function renderTakeoff(root, id, mode = 'aerial') {
     let key = cur;
     const r = await modal({
       title: `Hotkey for ${code}`,
-      body: `<p class="muted" style="margin:0">${esc(it.name)}. Press the key you want — a letter, a number or F1–F12, with or without Shift. In Take-off and Plans that key picks this item and starts drawing it.</p>
+      body: `<p class="muted" style="margin:0">${esc(it.name)}. Press the key you want — a letter, a number or F1–F12, with or without Shift. In Aerial and Plans that key picks this item and starts drawing it.</p>
         <div class="field"><label>Hotkey</label><input class="input mono hk-capture" id="hk-cap" readonly value="${esc(cur)}" placeholder="Press a key…"></div>
         <div id="hk-msg" class="help-text"></div>`,
       submitLabel: 'Assign hotkey',
@@ -1198,7 +1207,7 @@ export async function renderTakeoff(root, id, mode = 'aerial') {
     if (!box) return;
     const list = searchItems(ctx.querySelector('#ctx-q').value).slice(0, 8);
     ctxHl = Math.min(ctxHl, Math.max(0, list.length - 1));
-    box.innerHTML = list.length ? list.map((i, k) => resultRow(i, k === ctxHl)).join('') : '<div class="cnote">No matching details</div>';
+    box.innerHTML = list.length ? list.map((i, k) => resultRow(i, k === ctxHl)).join('') : `<div class="cnote">${noMatchNote(ctx.querySelector('#ctx-q').value)}</div>`;
   }
   ctx.addEventListener('input', e => { if (e.target.id === 'ctx-q') { ctxHl = 0; renderCtxResults(); } });
   ctx.addEventListener('keydown', e => {
@@ -1240,7 +1249,7 @@ export async function renderTakeoff(root, id, mode = 'aerial') {
       hl = Math.min(hl, Math.max(0, list.length - 1));
       res.hidden = false;
       res.innerHTML = `<div class="rh"><span>${list.length} matching detail${list.length === 1 ? '' : 's'}</span><span>COMPANY CATALOG</span></div>` +
-        list.map((i, k) => resultRow(i, k === hl)).join('') +
+        (list.length ? list.map((i, k) => resultRow(i, k === hl)).join('') : `<div class="cnote" style="padding:10px 14px;color:var(--muted-2);font-size:12px">${noMatchNote(input.value)}</div>`) +
         `<div class="keys"><span>↑ ↓ navigate</span><span>↵ select</span><span>⇧↵ hotkey</span><span>esc close</span></div>`;
       res.querySelector('.hl')?.scrollIntoView({ block: 'nearest' });
     };
