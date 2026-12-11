@@ -1109,7 +1109,7 @@ export async function renderTakeoff(root, id, mode = 'aerial') {
     let key = cur;
     const r = await modal({
       title: `Hotkey for ${code}`,
-      body: `<p class="muted" style="margin:0">${esc(it.name)}. Press the key you want — a letter, a number or F1–F12, with or without Shift. In Take-off and Plans that key picks this item and starts drawing it.</p>
+      body: `<p class="muted" style="margin:0">${esc(it.name)}. Press the key you want — a letter, a number or F1–F12, with or without Shift. In Aerial and Plans that key picks this item and starts drawing it.</p>
         <div class="field"><label>Hotkey</label><input class="input mono hk-capture" id="hk-cap" readonly value="${esc(cur)}" placeholder="Press a key…"></div>
         <div id="hk-msg" class="help-text"></div>`,
       submitLabel: 'Assign hotkey',

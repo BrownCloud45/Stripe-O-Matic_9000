@@ -203,7 +203,7 @@ export async function renderJob(root, id) {
     $('#je').innerHTML = `
       <div class="breadcrumb"><a href="#/jobs">Jobs</a>/<b>${esc(job.jobNo || 'New work order')}</b></div>
       ${project ? `<div class="linked"><span class="chip">FROM QUOTE #${esc(project.quoteNumber)}</span><span><b>${esc(project.title)}</b> · ${esc(project.agency || '')}</span>
-          <span style="margin-left:auto;display:flex;gap:6px">${isOffice() ? '' : `<a class="btn sm" href="#/takeoff/${project.id}">${icon('map')} Take-off</a><a class="btn sm" href="#/quote/${project.id}">${icon('file')} Quote</a>`}
+          <span style="margin-left:auto;display:flex;gap:6px">${isOffice() ? '' : `<a class="btn sm" href="#/takeoff/${project.id}">${icon('map')} Aerial</a><a class="btn sm" href="#/quote/${project.id}">${icon('file')} Quote</a>`}
           <button class="btn sm" data-act="rebuild" title="Replace the items and the location breakdown with the current quote and take-off">${icon('undo')} Rebuild items</button></span></div>`
         : job.projectId ? '<div class="warnings">The quote this job came from has been deleted.</div>' : ''}
 
