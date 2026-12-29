@@ -10,6 +10,7 @@ import { PlanTiler } from './plan-tiles.js';
 import { bidsFromWorkbook, toIcs } from './bids.js';
 import { quoteLogFromWorkbook, quoteLogWorkbook } from './quotelog-xlsx.js';
 import { itemsToCsv, csvToItems, itemsFromWorkbook } from './items-io.js';
+import { scheduleRoutes } from './schedule.js';
 import { registerPm } from './pm.js';
 import { createAuth, requireAdminUser, publicUser } from './auth.js';
 import crypto from 'node:crypto';
@@ -428,6 +429,9 @@ app.get('/api/jobs/:id/work-order.xlsx', wrap(async (req, res) => {
   res.set('Content-Disposition', `attachment; filename="${name.trim() || 'work-order'}.xlsx"`);
   res.send(Buffer.from(buf));
 }));
+// ---------- job schedule (crews, equipment, bookings) ----------
+scheduleRoutes(app, store, wrap);
+
 // ---------- project management ----------
 registerPm(app, { store, dataDir: DATA, wrap });
 

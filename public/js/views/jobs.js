@@ -1,6 +1,7 @@
 // Jobs: work orders built from a project's quote + take-off. Open to every account (estimators and office staff).
 import { api, state, esc, toast, modal, icon, debounce, confirmDialog, setCurrentProject } from '../core.js';
 import { fmtQty } from '../estimate.js';
+import { jobScheduleHtml } from './schedule.js';
 import { JOB_STATUSES, woSettings, defaultSuper, fmtJobQty } from '../workorder.js';
 
 const isOffice = () => state.me?.role === 'office';
@@ -195,6 +196,7 @@ export async function renderJob(root, id) {
     } catch (e) { saveState.textContent = 'Save failed'; toast(e.message, true); }
   }, 450);
 
+  const schedHtml = await jobScheduleHtml(job.id).catch(() => '');
   const lid = () => Math.random().toString(36).slice(2, 10);
 
   function renderEditor() {
@@ -206,6 +208,7 @@ export async function renderJob(root, id) {
           <span style="margin-left:auto;display:flex;gap:6px">${isOffice() ? '' : `<a class="btn sm" href="#/takeoff/${project.id}">${icon('map')} Aerial</a><a class="btn sm" href="#/quote/${project.id}">${icon('file')} Quote</a>`}
           <button class="btn sm" data-act="rebuild" title="Replace the items and the location breakdown with the current quote and take-off">${icon('undo')} Rebuild items</button></span></div>`
         : job.projectId ? '<div class="warnings">The quote this job came from has been deleted.</div>' : ''}
+      ${schedHtml ? `<div class="linked">${schedHtml}</div>` : ''}
 
       <div class="card"><h3>Work order <span style="display:flex;gap:8px;align-items:center"><select class="input" data-j="status" style="height:30px;width:auto">${JOB_STATUSES.map(s => `<option ${s === job.status ? 'selected' : ''}>${s}</option>`).join('')}</select>
         <button class="icon-btn" data-act="delete" title="Delete work order">${icon('trash')}</button></span></h3>
