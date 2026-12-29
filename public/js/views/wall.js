@@ -1,4 +1,4 @@
-// Wall calendar — one whole month on a big monitor: job number and contractor only, as large as will fit.
+// Wall calendar — one whole month on a big monitor: job number and contractor only, two columns of jobs in each day.
 import { api, esc, icon } from '../core.js';
 import { addDays, bookingDates, isWeekend, mondayOf } from '../schedule.js';
 
@@ -59,12 +59,12 @@ export async function renderWall(root) {
     $('.wall-wd').innerHTML = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map(d => `<span>${d}</span>`).join('');
     grid.style.gridTemplateColumns = cols;
     grid.style.gridTemplateRows = `repeat(${weeks}, auto)`;
-    grid.innerHTML = days.map(d => `<div class="wall-day ${isWeekend(d) ? 'wknd' : ''} ${d.slice(0, 7) !== month ? 'other' : ''} ${d === t ? 'today' : ''}"><span class="d">${Number(d.slice(8))}</span>${[...(byDay.get(d)?.values() || [])].map(({ job: j, crewId }) =>
-      `<div class="wall-job" style="--crew:${color.get(crewId) || '#8b959a'}"><b>${esc(j.jobNo || 'No job #')}</b> ${esc(j.customer || j.agency || '')}</div>`).join('')}</div>`).join('');
+    grid.innerHTML = days.map(d => `<div class="wall-day ${isWeekend(d) ? 'wknd' : ''} ${d.slice(0, 7) !== month ? 'other' : ''} ${d === t ? 'today' : ''}"><span class="d">${Number(d.slice(8))}</span><div class="jobs">${[...(byDay.get(d)?.values() || [])].map(({ job: j, crewId }) =>
+      `<div class="wall-job" style="--crew:${color.get(crewId) || '#8b959a'}"><b>${esc(j.jobNo || 'No job #')}</b> ${esc(j.customer || j.agency || '')}</div>`).join('')}</div></div>`).join('');
     fit();
   }
 
-  /** Largest text that keeps every job of every day on the screen. */
+  /** Small text (1% of the screen height), shrunk further only when a busy month needs it to stay on one screen. */
   function fit() {
     const jobs = [...grid.querySelectorAll('.wall-job')];
     const size = px => cal.style.setProperty('--fs', px + 'px');
@@ -74,11 +74,11 @@ export async function renderWall(root) {
       while (hi - lo > 0.25) { const mid = (lo + hi) / 2; size(mid); if (fits()) lo = mid; else hi = mid; }
       return lo;
     };
-    const h = window.innerHeight, readable = h * 0.0125;
+    const h = window.innerHeight, max = h * 0.01, readable = h * 0.007;
     cal.classList.remove('tight');
-    let px = best(readable, h * 0.03);
+    let px = best(readable, max);
     // very busy month: one line per job, contractor names shortened
-    if (!px) { cal.classList.add('tight'); px = best(2, h * 0.03) || 2; }
+    if (!px) { cal.classList.add('tight'); px = best(2, max) || 2; }
     size(px);
   }
 

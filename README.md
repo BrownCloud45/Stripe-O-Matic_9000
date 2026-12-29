@@ -102,7 +102,7 @@ Set up **Crews & resources** first, then drag jobs from *Not scheduled* onto a c
 * **Double-bookings** are flagged in red, not blocked: a crew or person on two bookings the same day, or a truck or machine with two crews on the same shift. Two bookings on the same shift are fine for a crew or person if each has a different start time.
 * **Material.** *Planned* adds up what bookings still need, and *Short* means that is more than you have on hand. Ticking *Material used* on a booking takes its quantities off the on-hand count; unticking puts them back.
 * **Work orders.** Scheduling an *Open* job makes it *Scheduled* and fills in the work date, which then follows the first scheduled day unless someone typed a different date. Taking a job off the schedule reverses that. Other statuses are left alone.
-* **Wall calendar** (`#/schedule/wall`). The current month on one screen, with only job numbers and contractors, in the largest text that fits. The color is the crew's. It refreshes every minute and rolls over to the next month by itself. The computer driving the monitor has to be signed in (an *Office* account works), and sign-ins last 30 days.
+* **Wall calendar** (`#/schedule/wall`). The current month on one screen, with only job numbers and contractors, in small text with two columns of jobs in each day. Text shrinks further if a busy month needs it. The color is the crew's. It refreshes every minute and rolls over to the next month by itself. The computer driving the monitor has to be signed in (an *Office* account works), and sign-ins last 30 days.
 
 ## Preferences (per user)
 
