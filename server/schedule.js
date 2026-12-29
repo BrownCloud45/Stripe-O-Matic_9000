@@ -32,7 +32,8 @@ export class Schedule {
     const views = bookings.map(b => this.view(b));
     const booked = new Set(bookings.map(b => b.jobId).filter(Boolean));
     return {
-      crews, people, equipment, materials, planned: plannedMaterial(views),
+      // office notes and employee numbers stay under Admin
+      crews, people: people.map(({ notes, employeeNo, ...p }) => p), equipment, materials, planned: plannedMaterial(views),
       timeOff: timeOff.filter(t => (!to || t.from <= to) && (!from || t.to >= from)),
       bookings: views.filter(b => (!to || b.start <= to) && (!from || b.end >= from)).sort((a, b) => a.start.localeCompare(b.start) || (a.time || '99').localeCompare(b.time || '99')),
       unscheduled: this.store.data.jobs.filter(j => !booked.has(j.id) && !DONE.includes(j.status)).map(j => this.store.jobSummary(j))
@@ -125,33 +126,43 @@ export class Schedule {
       case 'crews': return { color: /^#[0-9a-f]{6}$/i.test(m.color) ? m.color : CREW_COLORS[count % CREW_COLORS.length] };
       case 'people':
         if (m.crewId && !this.data.crews.some(c => c.id === m.crewId)) throw httpError(400, 'That crew no longer exists.');
-        return { role: str(m.role, 40), phone: str(m.phone, 40), crewId: m.crewId || null };
-      case 'equipment': return { truck: m.truck === true, type: str(m.type, 40) || 'Other', unitNo: str(m.unitNo, 30) };
-      default: return { unit: str(m.unit, 12).toUpperCase() || 'EA', onHand: num(m.onHand, 'On hand'), reorderAt: Math.max(0, num(m.reorderAt, 'Reorder at')) };
+        return { role: str(m.role, 40), phone: str(m.phone, 40), crewId: m.crewId || null, email: str(m.email), employeeNo: str(m.employeeNo, 40), laborClass: str(m.laborClass, 40), license: str(m.license, 40), locker: str(m.locker, 40), group: str(m.group, 60),
+          truckIds: [...new Set(Array.isArray(m.truckIds) ? m.truckIds : [])].filter(id => this.data.equipment.some(e => e.id === id)), notes: str(m.notes, 2000) };
+      case 'equipment': return { truck: m.truck === true, type: str(m.type, 40) || 'Other', unitNo: str(m.unitNo, 30), make: str(m.make), plate: str(m.plate, 40), serial: str(m.serial, 60), notes: str(m.notes, 2000) };
+      default: return { unit: str(m.unit, 12).toUpperCase() || 'EA', onHand: num(m.onHand, 'On hand'), reorderAt: Math.max(0, num(m.reorderAt, 'Reorder at')), vendor: str(m.vendor), partNo: str(m.partNo, 60), notes: str(m.notes, 2000) };
     }
   }
   saveResource(kind, body, id = null) {
+    const r = this.putResource(kind, body, id);
+    this.store.save();
+    return r;
+  }
+  /** Check and store one record in memory; the caller saves. */
+  putResource(kind, body, id = null) {
     const list = this.data[kind];
     const r = id ? list.find(x => x.id === id) : { id: uid(), active: true };
     if (!r) throw httpError(404, 'That was removed. Reload the page.');
     const m = { ...r, ...body };
-    const name = str(m.name, 60);
+    const name = str(m.name, 120);
     if (!name) throw httpError(400, 'Give it a name.');
     if (list.some(x => x !== r && x.name.toLowerCase() === name.toLowerCase())) throw httpError(409, `"${name}" is already on the list.`);
     Object.assign(r, { name, active: m.active !== false, ...this.resourceFields(kind, m, list.length) });
     if (!id) list.push(r);
-    this.store.save();
     return r;
   }
   removeResource(kind, id) {
+    this.dropResource(kind, id);
+    this.store.save();
+  }
+  dropResource(kind, id) {
     const r = this.data[kind].find(x => x.id === id);
     if (!r) throw httpError(404, 'Already removed.');
     const uses = { crews: b => b.crewId === id, people: b => b.peopleIds.includes(id), equipment: b => b.equipmentIds.includes(id), materials: b => b.materials.some(m => m.materialId === id) }[kind];
     if (this.data.bookings.some(uses)) throw httpError(409, `${r.name} is on the schedule. Untick Active to hide it and keep its history.`);
     if (kind === 'crews') for (const p of this.data.people) if (p.crewId === id) p.crewId = null;
+    if (kind === 'equipment') for (const p of this.data.people) if (p.truckIds) p.truckIds = p.truckIds.filter(x => x !== id);
     if (kind === 'people') this.data.timeOff = this.data.timeOff.filter(t => t.personId !== id);
     this.data[kind] = this.data[kind].filter(x => x !== r);
-    this.store.save();
   }
 
   // ---------- crew members' time off (first and last day, inclusive) ----------
@@ -186,9 +197,10 @@ export function scheduleRoutes(app, store, wrap) {
   app.post('/api/schedule/time-off', wrap((req, res) => res.status(201).json(s.saveTimeOff(req.body || {}))));
   app.put('/api/schedule/time-off/:id', wrap((req, res) => res.json(s.saveTimeOff(req.body || {}, req.params.id))));
   app.delete('/api/schedule/time-off/:id', wrap((req, res) => { s.removeTimeOff(req.params.id); res.json({ ok: true }); }));
+  const pub = ({ notes, employeeNo, ...r }) => r; // office notes stay under Admin
   for (const kind of KINDS) {
-    app.post(`/api/schedule/${kind}`, wrap((req, res) => res.status(201).json(s.saveResource(kind, req.body || {}))));
-    app.put(`/api/schedule/${kind}/:id`, wrap((req, res) => res.json(s.saveResource(kind, req.body || {}, req.params.id))));
+    app.post(`/api/schedule/${kind}`, wrap((req, res) => res.status(201).json(pub(s.saveResource(kind, req.body || {})))));
+    app.put(`/api/schedule/${kind}/:id`, wrap((req, res) => res.json(pub(s.saveResource(kind, req.body || {}, req.params.id)))));
     app.delete(`/api/schedule/${kind}/:id`, wrap((req, res) => { s.removeResource(kind, req.params.id); res.json({ ok: true }); }));
   }
 }

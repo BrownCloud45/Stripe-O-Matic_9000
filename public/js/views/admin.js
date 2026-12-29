@@ -2,10 +2,25 @@ import { api, state, esc, toast, modal, icon, itemColor, itemIconUrl, reloadItem
 import { CATEGORIES, UNITS, METHODS, num } from '../estimate.js';
 import { LAYER_TYPES } from '../map/sources.js';
 import { woSettings } from '../workorder.js';
+import { LISTS } from '../lists.js';
+import { renderList } from './lists.js';
 
 const PAGE = 15;
 
-export async function renderAdmin(root, tab = 'catalog') {
+/** Admin sub-pages: [route, label, what it is for]. */
+const LIST_PAGES = [
+  ['catalog', 'Item catalog', 'Striping, markings, markers and signs you measure and quote.'],
+  ...Object.entries(LISTS).map(([k, l]) => [k, l.title, l.blurb]),
+];
+const SETTING_PAGES = [
+  ['company', 'Company & quote text', 'Letterhead, quote numbering, work orders, default terms, backup and restore.'],
+  ['imagery', 'Imagery & layers', 'Map keys and company map layers.'],
+  ['users', 'Users', 'Accounts, roles and password resets.'],
+];
+const PAGES = [['', 'Overview'], ...LIST_PAGES, ...SETTING_PAGES];
+
+export async function renderAdmin(root, tab = '') {
+  if (!PAGES.some(([k]) => k === tab)) tab = '';
   await ensureUnlocked();
   await reloadItems();
   state.settings = await api('/api/settings');
@@ -16,8 +31,17 @@ export async function renderAdmin(root, tab = 'catalog') {
   const $ = s => root.querySelector(s);
 
   function tabs() {
-    return `<div class="seg" style="margin-bottom:20px">${[['catalog', 'Item catalog'], ['company', 'Company & quote text'], ['imagery', 'Imagery & layers'], ['users', 'Users']]
-      .map(([k, l]) => `<button data-tab="${k}" class="${S.tab === k ? 'on' : ''}">${l}</button>`).join('')}</div>`;
+    return `<nav class="seg admin-nav" aria-label="Admin pages">${PAGES.map(([k, l]) => `<a href="#/admin${k ? '/' + k : ''}" class="${S.tab === k ? 'on' : ''}" ${S.tab === k ? 'aria-current="page"' : ''}>${esc(l)}</a>`).join('')}</nav>`;
+  }
+
+  // ================= overview =================
+  async function renderOverview() {
+    const counts = { catalog: state.items.length, ...(await api('/api/lists')) };
+    const cards = pages => `<div class="admin-cards">${pages.map(([k, l, about]) => `<a class="card" href="#/admin/${k}"><b>${esc(l)}</b>${k in counts ? `<span class="n">${counts[k]}</span>` : ''}<p>${esc(about)}</p></a>`).join('')}</div>`;
+    $('#main').innerHTML = `<div class="page-inner">
+      <div class="page-head"><div><h1>Administration</h1><p>Company lists and settings. Each list can be imported from a spreadsheet and edited here.</p></div></div>
+      <h2 class="admin-h">Lists</h2>${cards(LIST_PAGES)}
+      <h2 class="admin-h">Settings</h2>${cards(SETTING_PAGES)}</div>`;
   }
 
   // ================= catalog =================
@@ -31,7 +55,7 @@ export async function renderAdmin(root, tab = 'catalog') {
     S.page = Math.min(S.page, pages - 1);
     const view = list.slice(S.page * PAGE, S.page * PAGE + PAGE);
     $('#main').innerHTML = `<div class="page-inner">
-      <div class="breadcrumb"><span>Administration</span>/<b>Item catalog</b></div>
+      <div class="breadcrumb"><a href="#/admin">Administration</a>/<b>Item catalog</b></div>
       <div class="page-head"><div><h1>Item catalog</h1><p>Manage the striping, pavement markings, markers and signage your team measures. Pricing is handled in a separate module.</p></div>
         <div class="actions">
           <button class="btn" data-act="import-csv">${icon('upload')} Import CSV</button>
@@ -190,7 +214,7 @@ export async function renderAdmin(root, tab = 'catalog') {
     const c = state.settings.company || {}, bp = state.settings.boilerplate || {}, pr = state.settings.pricing || {};
     const f = (k, l, v, extra = '') => `<div class="field"><label>${l}</label><input class="input" data-c="${k}" value="${esc(v ?? '')}" ${extra}></div>`;
     $('#main').innerHTML = `<div class="page-inner" style="max-width:1120px">
-      <div class="breadcrumb"><span>Administration</span>/<b>Company &amp; quote text</b></div>
+      <div class="breadcrumb"><a href="#/admin">Administration</a>/<b>Company &amp; quote text</b></div>
       <div class="page-head"><div><h1>Company &amp; quote text</h1><p>Letterhead, signature block, default terms and take-off rules used on every new quote.</p></div>
         <div class="actions"><button class="btn primary" data-act="save-settings">Save settings</button></div></div>
       ${tabs()}
@@ -321,7 +345,7 @@ export async function renderAdmin(root, tab = 'catalog') {
   function renderImagery() {
     const im = state.settings.imagery || {};
     $('#main').innerHTML = `<div class="page-inner" style="max-width:900px">
-      <div class="breadcrumb"><span>Administration</span>/<b>Imagery &amp; layers</b></div>
+      <div class="breadcrumb"><a href="#/admin">Administration</a>/<b>Imagery &amp; layers</b></div>
       <div class="page-head"><div><h1>Imagery &amp; layers</h1><p>API keys and company-wide map layers. Esri World Imagery, Esri Clarity, USGS and OpenStreetMap work without a key; Google and Mapbox need one.</p></div>
         <div class="actions"><button class="btn primary" data-act="save-imagery">Save</button></div></div>
       ${tabs()}
@@ -366,7 +390,7 @@ export async function renderAdmin(root, tab = 'catalog') {
     const users = await api('/api/users');
     const logs = state.settings.quoteNumbering?.estimators || [];
     $('#main').innerHTML = `<div class="page-inner" style="max-width:1120px">
-      <div class="breadcrumb"><span>Administration</span>/<b>Users</b></div>
+      <div class="breadcrumb"><a href="#/admin">Administration</a>/<b>Users</b></div>
       <div class="page-head"><div><h1>Users</h1><p>Everyone signs in with their own username and password. Each user's preferences follow their account; their initials tie them to a quote log.</p></div>
         <div class="actions"><button class="btn primary" data-act="add-user">${icon('plus')} Add user</button></div></div>
       ${tabs()}
@@ -390,11 +414,13 @@ export async function renderAdmin(root, tab = 'catalog') {
     $('#split').style.gridTemplateColumns = S.tab === 'catalog' ? '' : '1fr';
     $('#side').hidden = S.tab !== 'catalog';
     if (S.tab === 'catalog') { renderCatalog(); renderForm(); }
+    else if (LISTS[S.tab]) return renderList($('#main'), S.tab, tabs());
+    else if (!S.tab) return renderOverview();
     else if (S.tab === 'company') renderCompany();
     else if (S.tab === 'imagery') renderImagery();
-    else renderUsers();
+    else return renderUsers();
   }
-  render();
+  await render();
 
   root.addEventListener('input', e => {
     if (e.target.id === 'cat-q') { S.q = e.target.value; S.page = 0; renderCatalog(); const i = $('#cat-q'); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }
@@ -440,12 +466,11 @@ export async function renderAdmin(root, tab = 'catalog') {
   });
   root.addEventListener('submit', e => { if (e.target.id === 'item-form') { e.preventDefault(); saveItem(); } });
   root.addEventListener('click', async e => {
-    const t = e.target.closest('[data-tab],[data-cat],[data-page],[data-edit],[data-act],[data-rmlayer],[data-qnmode],[data-rmest],[data-rmmin]');
+    const t = e.target.closest('[data-cat],[data-page],[data-edit],[data-act],[data-rmlayer],[data-qnmode],[data-rmest],[data-rmmin]');
     if (!t) return;
     if (t.dataset.qnmode) { S.qn.mode = t.dataset.qnmode; $('#qn-card').innerHTML = quoteNumberingHtml(); return; }
     if (t.dataset.rmest) { S.qn.estimators.splice(Number(t.dataset.rmest), 1); $('#qn-card').innerHTML = quoteNumberingHtml(); return; }
     if (t.dataset.act === 'add-est') { S.qn.estimators.push({ initials: '', name: '', email: '', phone: '', prefix: '', digits: 5, next: null, signature: false }); $('#qn-card').innerHTML = quoteNumberingHtml(); return; }
-    if (t.dataset.tab) { S.qn = null; S.tab = t.dataset.tab; history.replaceState(null, '', `#/admin/${S.tab}`); render(); return; }
     if (t.dataset.cat) { S.cat = t.dataset.cat; S.page = 0; renderCatalog(); return; }
     if (t.dataset.page) { S.page = Number(t.dataset.page); renderCatalog(); return; }
     if (t.dataset.edit) { edit(t.dataset.edit); return; }

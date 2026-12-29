@@ -9,7 +9,7 @@ const nearWhite = argb => [2, 4, 6].every(i => parseInt(argb.slice(i, i + 2), 16
 const pad = n => String(n).padStart(2, '0');
 const ymd = d => `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`;
 
-function cellText(v) {
+export function cellText(v) {
   if (v === null || v === undefined) return '';
   if (typeof v === 'object') {
     if (v.richText) return v.richText.map(t => t.text).join('');

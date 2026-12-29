@@ -17,7 +17,7 @@ export function itemsToCsv(items) {
   return lines.join('\r\n');
 }
 
-function parseCsv(text) {
+export function parseCsv(text) {
   const rows = [];
   let row = [], field = '', q = false;
   for (let i = 0; i < text.length; i++) {
