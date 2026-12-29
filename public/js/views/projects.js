@@ -38,7 +38,7 @@ export async function renderProjects(root) {
         <td><select class="input" data-status="${p.id}" style="height:28px;width:120px;font-size:12px">${STATUSES.map(s => `<option ${s === (p.status || 'Draft') ? 'selected' : ''}>${s}</option>`).join('')}</select></td>
         <td class="muted">${new Date(p.updatedAt).toLocaleString([], { dateStyle: 'short', timeStyle: 'short' })}</td>
         <td style="white-space:nowrap;text-align:right">
-          <a class="btn sm" href="#/takeoff/${p.id}">${icon('map')} Take-off</a>
+          <a class="btn sm" href="#/takeoff/${p.id}">${icon('map')} Aerial</a>
           <a class="btn sm" href="#/quote/${p.id}">${icon('file')} Quote</a>
           <button class="icon-btn" data-dup="${p.id}" title="Duplicate">${icon('copy')}</button>
           <button class="icon-btn" data-del="${p.id}" title="Delete">${icon('trash')}</button>

@@ -14,7 +14,7 @@ export async function renderQuantities(root, id) {
       <div><h1>Take-off quantities</h1><p>#${esc(project.quoteNumber)} · ${esc(project.title)} — every measurement in one table. Type to change it; add rows for plan quantities or deductions (negative numbers).</p></div>
       <div class="actions"><span class="save-state" id="save-state" style="color:var(--muted);align-self:center">All changes saved</span>
         <button class="btn" data-act="csv">${icon('download')} Export CSV</button>
-        <a class="btn" href="#/takeoff/${project.id}">${icon('map')} Take-off</a>
+        <a class="btn" href="#/takeoff/${project.id}">${icon('map')} Aerial</a>
         <a class="btn" href="#/plans/${project.id}">${icon('file')} Plans</a>
         <a class="btn primary" href="#/quote/${project.id}">${icon('file')} Quote</a></div>
     </div>
@@ -101,7 +101,7 @@ export async function renderQuantities(root, id) {
       <table class="qty-grid"><thead><tr>
         <th class="c-chk"><input type="checkbox" data-chkall ${allSel ? 'checked' : ''}></th><th class="c-sch">BS</th><th class="c-code">DETAIL</th><th class="c-name">DESCRIPTION</th><th class="c-loc">LOCATION</th><th class="c-src">SOURCE</th>
         <th class="c-n">MEASURED</th><th class="c-n">× MULT</th><th class="c-n">QTY OVERRIDE</th><th class="c-n">QTY</th><th class="c-um">UM</th><th class="c-note">NOTE</th><th class="c-del"></th></tr></thead>
-        <tbody>${body || `<tr><td colspan="13" class="empty-row">${project.measurements.length ? 'No rows match.' : 'No measurements yet. Draw them in the Take-off, or Add row to type quantities in.'}</td></tr>`}</tbody></table>`;
+        <tbody>${body || `<tr><td colspan="13" class="empty-row">${project.measurements.length ? 'No rows match.' : 'No measurements yet. Draw them in Aerial or Plans, or Add row to type quantities in.'}</td></tr>`}</tbody></table>`;
   }
 
   function renderSummary() {

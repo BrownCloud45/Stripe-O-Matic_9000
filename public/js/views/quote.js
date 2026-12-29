@@ -11,7 +11,7 @@ export async function renderQuote(root, id) {
     <div class="quote-edit" id="qe"></div>
     <div class="quote-preview"><div class="no-print" style="max-width:760px;margin:0 auto 14px;display:flex;gap:10px;justify-content:flex-end">
       <span class="save-state" id="save-state" style="color:var(--muted);margin-right:auto">All changes saved</span>
-      <a class="btn" href="#/takeoff/${project.id}">${icon('map')} Take-off</a>
+      <a class="btn" href="#/takeoff/${project.id}">${icon('map')} Aerial</a>
       <a class="btn" href="#/plans/${project.id}">${icon('file')} Plans</a>
       <a class="btn" href="#/quantities/${project.id}">${icon('ruler')} Quantities</a>
       <button class="btn" data-act="wo" title="Open or create the work order for this quote">${icon('file')} Work order</button>
