@@ -317,8 +317,8 @@ function renderContract(root, c, tab) {
     const f = (n, label, type = 'text', extra = '') => `<div class="field"><label>${label}</label><input class="input" type="${type}" name="${n}" value="${esc(x[n] ?? (type === 'date' ? today() : ''))}" ${extra}></div>`;
     const sel = (n, label, list) => `<div class="field"><label>${label}</label><select class="input" name="${n}">${opts(list, x[n])}</select></div>`;
     // company lists from Admin: customer contacts fill in the whole form, approved vendors are suggestions
-    const list = (await api(`/api/lists/${kind === 'contacts' ? 'contacts' : 'vendors'}`).catch(() => ({ rows: [] }))).rows.filter(y => y.active);
-    const who = y => [y.name, y.company].filter(Boolean).join(', ');
+    const list = (await api(`/api/lists/${kind === 'contacts' ? 'contacts' : 'vendors'}`).catch(() => ({ rows: [] }))).rows.filter(y => y.active && (y.name || y.company));
+    const who = y => [y.name, y.company, !y.name && y.email].filter(Boolean).join(', ');
     const pick = kind === 'contacts' && !rid && list.length ? `<div class="field"><label>From customer contacts</label><input class="input" id="pm-pick" list="pm-people" placeholder="Search by name or company"><datalist id="pm-people">${list.map(y => `<option value="${esc(who(y))}">`).join('')}</datalist></div>` : '';
     const onOpen = form => form.querySelector('#pm-pick')?.addEventListener('input', e => {
       const y = list.find(z => who(z) === e.target.value);

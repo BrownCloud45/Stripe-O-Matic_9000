@@ -24,7 +24,7 @@ export async function renderList(main, kind, nav) {
     if (f.type === 'email') return `<a href="mailto:${esc(v)}">${esc(v)}</a>`;
     return f === cols[0] ? `<b style="font-weight:500">${esc(v)}</b>` : esc(v);
   };
-  const sortKey = r => String(r.name || r.company || '').toLowerCase();
+  const sortKey = r => String(r.name || r.company || r.email || '').toLowerCase();
   const shown = () => {
     const q = S.q.trim().toLowerCase();
     return data.rows.filter(r => (S.inactive || r.active !== false) && (!q || [...L.fields, ...cols].some(f => String(text(f, r)).toLowerCase().includes(q))))
@@ -55,7 +55,7 @@ export async function renderList(main, kind, nav) {
     $('#l-delete').hidden = !S.picked.size;
     $('#l-delete').innerHTML = `${icon('trash')} Delete ${S.picked.size} selected`;
     $('#l-table').innerHTML = `<table class="grid list-t"><thead><tr><th><input type="checkbox" data-all aria-label="Select all" ${list.length && S.picked.size === list.length ? 'checked' : ''}></th>${cols.map(f => `<th class="${f.type === 'number' ? 'num' : ''}">${f.label.toUpperCase()}</th>`).join('')}<th>STATUS</th></tr></thead><tbody>
-      ${list.map(r => `<tr class="clickable ${r.active === false ? 'off' : ''}" data-id="${r.id}"><td><input type="checkbox" data-pick aria-label="Select ${esc(r.name || r.company)}" ${S.picked.has(r.id) ? 'checked' : ''}></td>${cols.map(f => `<td class="${f.type === 'number' ? 'num' : ''}">${cell(f, r)}</td>`).join('')}
+      ${list.map(r => `<tr class="clickable ${r.active === false ? 'off' : ''}" data-id="${r.id}"><td><input type="checkbox" data-pick aria-label="Select ${esc(r.name || r.company || r.email)}" ${S.picked.has(r.id) ? 'checked' : ''}></td>${cols.map(f => `<td class="${f.type === 'number' ? 'num' : ''}">${cell(f, r)}</td>`).join('')}
         <td>${r.active === false ? `<span class="pill off">${activeField.label === 'Approved' ? 'Not approved' : 'Inactive'}</span>` : `<span class="pill ok">${activeField.label}</span>`}</td></tr>`).join('')
       || `<tr><td colspan="${cols.length + 2}"><div class="empty">${data.rows.length ? 'Nothing matches.' : `<h3>Nothing here yet</h3>Import a spreadsheet, or add one ${L.one} at a time.`}</div></td></tr>`}</tbody></table>`;
   }

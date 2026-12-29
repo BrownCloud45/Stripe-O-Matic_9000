@@ -103,6 +103,7 @@ function toRecord(kind, raw) {
       out[f.key] = n;
     } else if (f.type === 'truck') out.truck = /truck|vehicle|trailer|\byes\b|^y$|true/i.test(v);
     else if (f.type === 'trucks') out[f.key] = unitList(v);
+    else if (f.type === 'email') out[f.key] = v.replace(/[,;\s]+$/, '');
     else if (f.type === 'tel') out[f.key] = phoneText(v);
     else out[f.key] = v;
   }
@@ -150,9 +151,10 @@ export class Lists {
     const m = { active: true, ...r, ...body };
     const next = Object.fromEntries(this.def(kind).fields.map(f => [f.key, f.type === 'active' ? m[f.key] !== false : str(m[f.key], f.type === 'area' ? 2000 : 300)]));
     if (kind === 'vendors' && !next.name) throw httpError(400, 'Enter the vendor name.');
-    if (kind === 'contacts' && !next.name && !next.company) throw httpError(400, 'Enter a name or a company.');
-    const key = x => (kind === 'contacts' ? `${personKey(x.name)}|${low(x.company)}` : low(x.name));
-    if (list.some(x => x !== r && key(x) === key(next))) throw httpError(409, `"${[next.name, next.company].filter(Boolean).join(', ')}" is already on the list.`);
+    if (kind === 'contacts' && !next.name && !next.company && !next.email) throw httpError(400, 'Enter a name, a company or an email.');
+    // a company can have several addresses without a person's name; those are told apart by email
+    const key = x => (kind === 'contacts' ? `${personKey(x.name)}|${low(x.company)}${x.name ? '' : `|${low(x.email)}`}` : low(x.name));
+    if (list.some(x => x !== r && key(x) === key(next))) throw httpError(409, `"${[next.name, next.company, !next.name && next.email].filter(Boolean).join(', ')}" is already on the list.`);
     Object.assign(r, next);
     if (!id) list.push(r);
     return r;
@@ -194,8 +196,11 @@ export class Lists {
       return byUnit || list.find(x => low(x.name) === low(r.name) && (!r.unitNo || !x.unitNo));
     }
     if (kind === 'contacts') {
+      const fits = x => !x.company || !r.company || low(x.company) === low(r.company);
+      const byEmail = r.email && list.find(x => low(x.email) === low(r.email) && fits(x) && (!x.name || !r.name));
+      if (!r.name) return byEmail || list.find(x => r.company && !x.name && low(x.company) === low(r.company) && (!x.email || !r.email));
       const same = list.filter(x => personKey(x.name) === personKey(r.name));
-      return same.find(x => low(x.company) === low(r.company)) || (r.name && same.length === 1 && (!r.company || !same[0].company) ? same[0] : null);
+      return same.find(x => low(x.company) === low(r.company)) || (same.length === 1 && (!r.company || !same[0].company) ? same[0] : null) || byEmail;
     }
     return list.find(x => low(x.name) === low(r.name));
   }
@@ -203,7 +208,7 @@ export class Lists {
     const r = toRecord(kind, raw);
     // a fleet list without a name column: new machines are named after their make, ones already listed (by unit #) keep their name
     if (kind === 'equipment' && !r.name && !(r.unitNo && this.match(kind, r))) r.name = r.make || (r.unitNo && r.type) || '';
-    if (!r.name && !(kind === 'equipment' && r.unitNo && this.match(kind, r)) && !(kind === 'contacts' && r.company)) throw httpError(400, 'No name in this row.');
+    if (!r.name && !(kind === 'equipment' && r.unitNo && this.match(kind, r)) && !(kind === 'contacts' && (r.company || r.email))) throw httpError(400, 'No name in this row.');
     const old = this.match(kind, r) || null;
     if (r.truckIds) r.truckIds = r.truckIds.map(u => {
       let t = this.truck(u);
@@ -230,7 +235,7 @@ export class Lists {
     seen.set(saved.id, row);
     const show = (f, v) => (f.type === 'crew' ? this.schedule.data.crews.find(c => c.id === v)?.name || '' : f.type === 'trucks' ? this.truckNames(v) : f.type === 'truck' ? (v ? 'Truck' : 'Equipment') : f.type === 'active' ? (v === false ? 'No' : 'Yes') : String(v ?? ''));
     const changes = this.def(kind).fields.map(f => ({ label: f.label, from: before ? show(f, before[f.key]) : '', to: show(f, saved[f.key]) })).filter(c => c.from !== c.to);
-    const name = saved.name || saved.company;
+    const name = saved.name || saved.company || saved.email;
     return { row, name, action: !old ? 'add' : changes.length ? 'update' : 'same', changes: old ? changes : changes.filter(c => c.to && !['Active', 'Approved'].includes(c.label)) };
   }
 
@@ -317,7 +322,7 @@ export class Lists {
     ws.getRow(1).font = { bold: true };
     ws.views = [{ state: 'frozen', ySplit: 1 }];
     const crews = new Map(this.schedule.data.crews.map(c => [c.id, c.name]));
-    for (const r of [...this.rows(kind)].sort((a, b) => low(a.name || a.company).localeCompare(low(b.name || b.company)))) {
+    for (const r of [...this.rows(kind)].sort((a, b) => low(a.name || a.company || a.email).localeCompare(low(b.name || b.company || b.email)))) {
       ws.addRow(Object.fromEntries(fields.map(f => [f.key, f.type === 'crew' ? crews.get(r[f.key]) || '' : f.type === 'trucks' ? this.truckNames(r[f.key]) : f.type === 'truck' ? (r.truck ? 'Truck' : 'Equipment') : f.type === 'active' ? (r.active === false ? 'No' : 'Yes') : r[f.key] ?? ''])));
     }
     return Buffer.from(await wb.xlsx.writeBuffer());

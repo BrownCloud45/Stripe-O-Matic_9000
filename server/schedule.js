@@ -128,7 +128,7 @@ export class Schedule {
         if (m.crewId && !this.data.crews.some(c => c.id === m.crewId)) throw httpError(400, 'That crew no longer exists.');
         return { role: str(m.role, 40), phone: str(m.phone, 40), crewId: m.crewId || null, email: str(m.email), employeeNo: str(m.employeeNo, 40), laborClass: str(m.laborClass, 40), license: str(m.license, 40), locker: str(m.locker, 40), group: str(m.group, 60),
           truckIds: [...new Set(Array.isArray(m.truckIds) ? m.truckIds : [])].filter(id => this.data.equipment.some(e => e.id === id)), notes: str(m.notes, 2000) };
-      case 'equipment': return { truck: m.truck === true, type: str(m.type, 40) || 'Other', unitNo: str(m.unitNo, 30), make: str(m.make), plate: str(m.plate, 40), serial: str(m.serial, 60), notes: str(m.notes, 2000) };
+      case 'equipment': return { truck: m.truck === true, type: str(m.type, 40) || 'Other', unitNo: str(m.unitNo, 30), make: str(m.make), plate: str(m.plate, 40), serial: str(m.serial, 60), owner: str(m.owner), notes: str(m.notes, 2000) };
       default: return { unit: str(m.unit, 12).toUpperCase() || 'EA', onHand: num(m.onHand, 'On hand'), reorderAt: Math.max(0, num(m.reorderAt, 'Reorder at')), vendor: str(m.vendor), partNo: str(m.partNo, 60), notes: str(m.notes, 2000) };
     }
   }
