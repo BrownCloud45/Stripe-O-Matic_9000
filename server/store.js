@@ -632,6 +632,7 @@ export class Store {
   deleteJob(id) {
     this.getJob(id);
     this.data.jobs = this.data.jobs.filter(j => j.id !== id);
+    if (this.data.schedule?.bookings) this.data.schedule.bookings = this.data.schedule.bookings.filter(b => b.jobId !== id);
     this.save();
   }
 

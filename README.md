@@ -45,6 +45,7 @@ Everyone has their own account (roles: Estimator, Office, Administrator). Userna
 |---|---|
 | **Bid Schedule** (home page) | The shared bid schedule: due dates, times, PM, job, agency, resource, engineer's estimate, PCI quote, low bidder, low sub and notes, grouped by day. Click a job description to start or open its quote. *Summary* shows quotes and wins by PM. Administrators can import the bid schedule workbook (`PCI_Estimating_Bid Schedule.xlsx`). |
 | **Calendar** | Each user's bid due dates and meetings from the Bid Schedule, plus their own events. There's also a private subscribe link for Outlook or phone calendars. |
+| **Job Schedule** | A board of crews, trucks or equipment by day, with drag and drop and double-booking warnings. *Crews & resources* manages crew members, crews, trucks, equipment and material. *Wall calendar* shows a whole month on a big monitor. Open to every account. |
 | **Projects** | List of quotes with status (Draft / Submitted / Won / Lost). New, duplicate, delete. |
 | **Take-off** (aerial) | Search a location, pick a detail and draw on imagery or maps. Lines are LF, areas are SF, clicks are EA. Measurements are grouped by bid schedule: **+ Schedule** adds one, right-click a tab to rename / remove it, right-click a measurement or detail to move it to another schedule. |
 | **Plans** | Upload PDF, DWG or DXF plans and take off on the sheets with the same tools, items and bid schedules. DWG/DXF drawings are plotted from model space at their real units, so their scale is set automatically; PDF sheets get their scale set per sheet. |
@@ -90,6 +91,18 @@ Jobs → **New work order**, or **Work order** on a project's Quote page. The wo
 **Download Excel** writes into the work order master (`server/templates/work-order-master.xlsx`, WORK ORDER MASTER 2026 V2). Admin → Company → Work orders can upload a newer master, as long as it keeps the same cell layout. Jobs with more than 22 lines get extra item rows.
 
 **Office** accounts (Admin → Users → role *Office*) are for staff who aren't estimators. They see Jobs and the Quote Log, can create and edit work orders, and can't change projects or quotes.
+
+## Job Schedule
+
+Set up **Crews & resources** first, then drag jobs from *Not scheduled* onto a crew and day, or use **Schedule work**.
+
+* **Crews & resources.** Crew members (role, phone, crew), crews, trucks, equipment and material. Untick *Active* to retire something that has been scheduled; its history stays.
+* **Bookings.** Each has a crew, start date, number of work days, day or night shift, optional start time, trucks, equipment, extra people, material and notes. Weekends are skipped unless *Work weekends* is ticked. A job can have several bookings. *Other* books time without a job, such as a shop day, a truck in for repair or someone's time off.
+* **Moving.** Drag any day of a booking and the whole booking moves with it. Dropping on a weekend turns on *Work weekends*.
+* **Double-bookings** are flagged in red, not blocked: a crew or person on two bookings the same day, or a truck or machine with two crews on the same shift. Two bookings on the same shift are fine for a crew or person if each has a different start time.
+* **Material.** *Planned* adds up what bookings still need, and *Short* means that is more than you have on hand. Ticking *Material used* on a booking takes its quantities off the on-hand count; unticking puts them back.
+* **Work orders.** Scheduling an *Open* job makes it *Scheduled* and fills in the work date, which then follows the first scheduled day unless someone typed a different date. Taking a job off the schedule reverses that. Other statuses are left alone.
+* **Wall calendar** (`#/schedule/wall`). The current month on one screen, with only job numbers and contractors, in the largest text that fits. The color is the crew's. It refreshes every minute and rolls over to the next month by itself. The computer driving the monitor has to be signed in (an *Office* account works), and sign-ins last 30 days.
 
 ## Preferences (per user)
 

@@ -10,6 +10,7 @@ import { PlanTiler } from './plan-tiles.js';
 import { bidsFromWorkbook, toIcs } from './bids.js';
 import { quoteLogFromWorkbook, quoteLogWorkbook } from './quotelog-xlsx.js';
 import { itemsToCsv, csvToItems, itemsFromWorkbook } from './items-io.js';
+import { scheduleRoutes } from './schedule.js';
 import { createAuth, requireAdminUser, publicUser } from './auth.js';
 import crypto from 'node:crypto';
 import { Worker } from 'node:worker_threads';
@@ -427,6 +428,9 @@ app.get('/api/jobs/:id/work-order.xlsx', wrap(async (req, res) => {
   res.set('Content-Disposition', `attachment; filename="${name.trim() || 'work-order'}.xlsx"`);
   res.send(Buffer.from(buf));
 }));
+// ---------- job schedule (crews, equipment, bookings) ----------
+scheduleRoutes(app, store, wrap);
+
 // work order master template (Admin → Company → Work orders)
 const customTpl = path.join(DATA, 'templates', 'work-order.xlsx');
 app.get('/api/work-order-template', wrap((req, res) => {
