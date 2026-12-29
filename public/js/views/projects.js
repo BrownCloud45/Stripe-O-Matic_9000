@@ -53,6 +53,7 @@ export async function renderProjects(root) {
     if (!id) return;
     await api(`/api/projects/${id}`, { method: 'PUT', body: { status: e.target.value } });
     projects.find(p => p.id === id).status = e.target.value;
+    if (e.target.value === 'Won') toast('Marked won. Set the job up under Project Mgmt.');
     render();
   });
   root.addEventListener('click', async e => {

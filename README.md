@@ -51,6 +51,7 @@ Everyone has their own account (roles: Estimator, Office, Administrator). Userna
 | **Quantities** | Every take-off measurement in a spreadsheet-style table: edit schedule, detail, location, multiplier, quantity and note in place; add typed-in rows (negative to deduct); move rows between bid schedules; per-schedule totals; CSV export. |
 | **Quote** | Header, bid schedules (lump sum or itemized), other bid items such as mobilization and traffic control, the addenda acknowledgement (pick 1–10), and the inclusions/exclusions text. Downloads as Excel; prints to PDF. |
 | **Jobs** | Work orders built from a quote and its take-off: header, items by schedule, measure / notes, and quantities by location. Download Excel uses the company's work order master; print to PDF. Open to every account. |
+| **Project Mgmt** | Runs a won job from setup to closeout: checklist, contacts, documents, RFIs, material submittals, transmittals, change orders and costs. Open to every account. |
 | **Quote Log** | Every estimator's log: numbers issued, totals, status, and gaps. Everyone can view all logs; you can edit only your own (administrators can edit all). |
 | **Admin** (administrators) | Item catalog (no prices; **Clear catalog** empties it to start over, keeping a backup in `data/backups`). Also company letterhead, default quote text, take-off rules (RPM overage, default adhesive), imagery API keys, company map layers, and user accounts. |
 
@@ -90,6 +91,17 @@ Jobs → **New work order**, or **Work order** on a project's Quote page. The wo
 **Download Excel** writes into the work order master (`server/templates/work-order-master.xlsx`, WORK ORDER MASTER 2026 V2). Admin → Company → Work orders can upload a newer master, as long as it keeps the same cell layout. Jobs with more than 22 lines get extra item rows.
 
 **Office** accounts (Admin → Users → role *Office*) are for staff who aren't estimators. They see Jobs and the Quote Log, can create and edit work orders, and can't change projects or quotes.
+
+## Project Mgmt (won jobs)
+
+Project Mgmt → **Set up a job** and pick the quote. Won quotes that aren't set up yet are listed at the top of the page. The PM, superintendent, customer, job number and bid amount are filled in from the quote, its work order and the bid schedule.
+
+* **Overview.** Job details, setup checklist, contacts, work orders, and what needs action (unanswered RFIs, submittals that came back, late items).
+* **Documents.** Any file up to 100 MB, sorted by category. Files are stored in `data/jobdocs/` and are part of the backup. Plans uploaded for the take-off are listed too.
+* **RFIs, submittals, transmittals, change orders.** Numbered per job, with attachments and a letterhead form to print or save as PDF. **Add from take-off** lists the submittals the quote's materials call for. **Create transmittal** on a submittal carries its attachments over, and marking that transmittal Sent marks the submittal Submitted.
+* **Costs.** Budget and cost to date by category against the contract value plus approved change orders. Amounts are typed in; they don't come from the quote.
+
+Deleting a job here keeps its quote and work orders. Only the person who set it up or an administrator can delete it.
 
 ## Preferences (per user)
 
