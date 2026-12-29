@@ -11,6 +11,7 @@ import { bidsFromWorkbook, toIcs } from './bids.js';
 import { quoteLogFromWorkbook, quoteLogWorkbook } from './quotelog-xlsx.js';
 import { itemsToCsv, csvToItems, itemsFromWorkbook } from './items-io.js';
 import { scheduleRoutes } from './schedule.js';
+import { registerPm } from './pm.js';
 import { createAuth, requireAdminUser, publicUser } from './auth.js';
 import crypto from 'node:crypto';
 import { Worker } from 'node:worker_threads';
@@ -431,6 +432,9 @@ app.get('/api/jobs/:id/work-order.xlsx', wrap(async (req, res) => {
 // ---------- job schedule (crews, equipment, bookings) ----------
 scheduleRoutes(app, store, wrap);
 
+// ---------- project management ----------
+registerPm(app, { store, dataDir: DATA, wrap });
+
 // work order master template (Admin → Company → Work orders)
 const customTpl = path.join(DATA, 'templates', 'work-order.xlsx');
 app.get('/api/work-order-template', wrap((req, res) => {
@@ -458,7 +462,7 @@ app.delete('/api/work-order-template', wrap((req, res) => {
 }));
 
 // ---------- backup & restore (administrators) — moves the whole app between PCs or onto a server ----------
-const BACKUP_DIRS = ['plans', 'icons', 'templates'];
+const BACKUP_DIRS = ['plans', 'icons', 'templates', 'jobdocs'];
 const walk = (dir, rel = '') => {
   const out = [];
   if (!fs.existsSync(dir)) return out;

@@ -73,6 +73,9 @@ export async function renderHelp(root) {
     <li>Jobs are open to every account. <b>Office</b> accounts see only Jobs and the Quote Log.</li>
   </ul>
 
+  <h2>8. Project Mgmt — running a won job</h2>
+  <p>Mark the quote <b>Won</b>, then <b>Project Mgmt → Set up</b>. Each job has a setup checklist, contacts, documents, RFIs, submittals, transmittals, change orders and costs, and the list page shows what needs action. RFIs, submittals, transmittals and change orders print on the company letterhead.</p>
+
   <h2>Item catalog</h2>
   <p>Admin → Item catalog holds the details estimators measure (no prices). <b>Clear catalog</b> deletes every item so you can start over — type CLEAR to confirm. A copy of the old catalog is saved in the server's <code>data/backups</code> folder, and take-offs keep their measurements; details that are no longer in the catalog show as <i>not in catalog</i> until an item with the same code is added back.</p>
   </div></div>`;
