@@ -97,12 +97,13 @@ Jobs → **New work order**, or **Work order** on a project's Quote page. The wo
 Set up **Crews & resources** first, then drag jobs from *Not scheduled* onto a crew and day, or use **Schedule work**.
 
 * **Crews & resources.** Crew members (role, phone, crew), crews, trucks, equipment and material. Untick *Active* to retire something that has been scheduled; its history stays.
-* **Bookings.** Each has a crew, start date, number of work days, day or night shift, optional start time, trucks, equipment, extra people, material and notes. Weekends are skipped unless *Work weekends* is ticked. A job can have several bookings. *Other* books time without a job, such as a shop day, a truck in for repair or someone's time off.
+* **Bookings.** Each has a crew, start date, number of work days, day or night shift, optional start time, trucks, equipment, extra people, material and notes. Weekends are skipped unless *Work weekends* is ticked. A job can have several bookings. *Other* books time without a job, such as a shop day or a truck in for repair.
+* **Time off.** Enter it under *Crews & resources*. Crew members who are off are named in the row under each day on the wall calendar, and on any booking they are part of.
 * **Moving.** Drag any day of a booking and the whole booking moves with it. Dropping on a weekend turns on *Work weekends*.
 * **Double-bookings** are flagged in red, not blocked: a crew or person on two bookings the same day, or a truck or machine with two crews on the same shift. Two bookings on the same shift are fine for a crew or person if each has a different start time.
 * **Material.** *Planned* adds up what bookings still need, and *Short* means that is more than you have on hand. Ticking *Material used* on a booking takes its quantities off the on-hand count; unticking puts them back.
 * **Work orders.** Scheduling an *Open* job makes it *Scheduled* and fills in the work date, which then follows the first scheduled day unless someone typed a different date. Taking a job off the schedule reverses that. Other statuses are left alone.
-* **Wall calendar** (`#/schedule/wall`). The current month on one screen, with only job numbers and contractors, in small text with two columns of jobs in each day. Text shrinks further if a busy month needs it. The color is the crew's. It refreshes every minute and rolls over to the next month by itself. The computer driving the monitor has to be signed in (an *Office* account works), and sign-ins last 30 days.
+* **Wall calendar** (`#/schedule/wall`). The current month on one screen, with job numbers and contractors in small text with two columns of jobs in each day, and a row under each day naming crew members who are off (first name and last initial). Text shrinks further if a busy month needs it. The color is the crew's. It refreshes every minute and rolls over to the next month by itself. The computer driving the monitor has to be signed in (an *Office* account works), and sign-ins last 30 days.
 
 ## Preferences (per user)
 

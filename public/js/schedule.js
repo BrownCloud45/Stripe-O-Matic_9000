@@ -82,3 +82,16 @@ export function plannedMaterial(bookings) {
   for (const b of bookings) if (!b.materialsUsed && b.job?.status !== 'Cancelled') for (const m of b.materials || []) out[m.materialId] = (out[m.materialId] || 0) + m.qty;
   return out;
 }
+
+/** Active crew members who are off on a date, in name order. */
+export function peopleOff(date, people, timeOff) {
+  const ids = new Set(timeOff.filter(t => t.from <= date && t.to >= date).map(t => t.personId));
+  return people.filter(p => p.active && ids.has(p.id)).sort((a, b) => a.name.localeCompare(b.name));
+}
+/** "Marco Ortiz" or "Ortiz, Marco" becomes "Marco O." */
+export function shortName(name) {
+  const clean = String(name || '').replace(/,?\s+(jr|sr|ii|iii|iv)\.?$/i, '').trim();
+  const [last, first] = clean.split(',').map(x => x.trim());
+  const w = (first ? `${first} ${last}` : clean).split(/\s+/);
+  return w.length > 1 ? `${w[0]} ${w[w.length - 1][0].toUpperCase()}.` : w[0];
+}

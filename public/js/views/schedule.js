@@ -1,6 +1,6 @@
 // Job Schedule — a board of crews (or equipment) by day. Drag jobs onto it, drag bookings around it.
 import { api, state, esc, toast, modal, icon, confirmDialog } from '../core.js';
-import { SHIFTS, MAX_DAYS, addDays, addWorkDays, bookingDates, findClashes, isDate, isWeekend, mondayOf } from '../schedule.js';
+import { SHIFTS, MAX_DAYS, addDays, addWorkDays, bookingDates, findClashes, isDate, isWeekend, mondayOf, peopleOff, peopleOn, shortName } from '../schedule.js';
 import { fmtTime } from './bids.js';
 
 const pad = n => String(n).padStart(2, '0');
@@ -41,7 +41,7 @@ export async function bookingForm(b = {}) {
     title: b.id ? 'Edit booking' : 'Schedule work',
     wide: true,
     body: `<input type="hidden" name="kind" value="${block ? 'block' : 'job'}">
-      <div class="seg" id="bk-kind" style="align-self:flex-start"><button type="button" data-kind="job" class="${block ? '' : 'on'}">Job</button><button type="button" data-kind="block" class="${block ? 'on' : ''}">Other (shop day, time off …)</button></div>
+      <div class="seg" id="bk-kind" style="align-self:flex-start"><button type="button" data-kind="job" class="${block ? '' : 'on'}">Job</button><button type="button" data-kind="block" class="${block ? 'on' : ''}">Other (shop day, repair …)</button></div>
       <div class="field" id="bk-job" ${block ? 'hidden' : ''}><label for="bk-jobid">Job</label><select class="input" id="bk-jobid" name="jobId">${opt('', pickable.length ? 'Pick a job' : 'No open jobs. Create a work order on the Jobs page first.', !b.jobId)}
         ${pickable.map(j => opt(j.id, `${jobNo(j)} · ${jobName(j)}${j.customer && j.customer !== jobName(j) ? ' (' + j.customer + ')' : ''}`, j.id === b.jobId)).join('')}</select></div>
       <div class="field" id="bk-title" ${block ? '' : 'hidden'}><label for="bk-t">Label</label><input class="input" id="bk-t" name="title" maxlength="80" value="${esc(b.title || '')}" placeholder="Shop day"></div>
@@ -74,6 +74,11 @@ export async function bookingForm(b = {}) {
         const all = [...board.bookings.filter(x => x.id !== b.id), me];
         const dates = bookingDates(me);
         const clashes = clashText(findClashes(all, board.people)[me.id], { ...board, bookings: all });
+        const on = peopleOn(me, board.people);
+        for (const p of board.people.filter(x => on.includes(x.id))) {
+          const days = dates.filter(d => peopleOff(d, [p], board.timeOff).length);
+          if (days.length) clashes.push(`${p.name} is off ${shortDay(days[0])}${days.length > 1 ? ` and ${days.length - 1} more day${days.length > 2 ? 's' : ''}` : ''}.`);
+        }
         info.innerHTML = `<div class="help-text muted">${dates.length > 1 ? `${shortDay(dates[0])} to ${shortDay(dates[dates.length - 1])}` : shortDay(dates[0])}</div>${clashes.length ? `<div class="warnings" style="margin-top:8px">${clashes.map(c => `<span>${esc(c)}</span>`).join('')}</div>` : ''}`;
       };
       const paintMats = () => {
@@ -158,6 +163,8 @@ export async function renderSchedule(root) {
     const crew = S.data.crews.find(c => c.id === b.crewId);
     const dates = bookingDates(b), n = dates.indexOf(date);
     const gear = b.equipmentIds.map(id => S.data.equipment.find(e => e.id === id)?.name).filter(Boolean);
+    const team = peopleOn(b, S.data.people);
+    const off = peopleOff(date, S.data.people, S.data.timeOff).filter(p => team.includes(p.id)).map(p => shortName(p.name));
     const bad = clashText((clashes[b.id] || []).filter(c => c.date === date), S.data);
     const status = b.job && ['Complete', 'Cancelled', 'In progress'].includes(b.job.status) ? b.job.status : '';
     const meta = [b.shift === 'Night' ? 'Night' : '', b.time ? fmtTime(b.time) : '', b.days > 1 ? `Day ${n + 1} of ${b.days}` : '', S.rows !== 'crews' ? crew?.name || 'No crew' : ''].filter(Boolean).join(' · ');
@@ -165,7 +172,7 @@ export async function renderSchedule(root) {
       title="${esc([label(b), b.job?.customer, ...bad, b.notes].filter(Boolean).join('\n'))}">
       ${b.job ? `<span class="no">${esc(jobNo(b.job))}</span>` : ''}<b>${esc(label(b))}</b>
       ${meta ? `<small>${esc(meta)}</small>` : ''}${S.rows === 'crews' && gear.length ? `<small>${esc(gear.join(', '))}</small>` : ''}${status ? `<small>${status}</small>` : ''}
-      ${bad.length ? '<small class="warn">Double-booked</small>' : ''}</button>`;
+      ${off.length ? `<small class="off">Off: ${esc(off.join(', '))}</small>` : ''}${bad.length ? '<small class="warn">Double-booked</small>' : ''}</button>`;
   }
 
   function render() {

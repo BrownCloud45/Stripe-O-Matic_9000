@@ -1,6 +1,6 @@
-// Wall calendar — one whole month on a big monitor: job number and contractor only, two columns of jobs in each day.
+// Wall calendar — one whole month on a big monitor: job number and contractor in two columns, with a row under each day for crew members who are off.
 import { api, esc, icon } from '../core.js';
-import { addDays, bookingDates, isWeekend, mondayOf } from '../schedule.js';
+import { addDays, bookingDates, isWeekend, mondayOf, peopleOff, shortName } from '../schedule.js';
 
 const pad = n => String(n).padStart(2, '0');
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
@@ -49,6 +49,7 @@ export async function renderWall(root) {
         if (!byDay.get(d).has(b.jobId)) byDay.get(d).set(b.jobId, b); // two crews on one job: list it once
       }
     }
+    const offRow = d => { const off = peopleOff(d, data.people, data.timeOff); return off.length ? `<b>Off:</b> ${esc(off.map(p => shortName(p.name)).join(', '))}` : ''; };
     const days = Array.from({ length: weeks * 7 }, (_, i) => addDays(start, i));
     const t = today();
     // rows are as tall as their busiest day needs, with spare height shared out; an unused weekend gives its width to the weekdays
@@ -60,7 +61,7 @@ export async function renderWall(root) {
     grid.style.gridTemplateColumns = cols;
     grid.style.gridTemplateRows = `repeat(${weeks}, auto)`;
     grid.innerHTML = days.map(d => `<div class="wall-day ${isWeekend(d) ? 'wknd' : ''} ${d.slice(0, 7) !== month ? 'other' : ''} ${d === t ? 'today' : ''}"><span class="d">${Number(d.slice(8))}</span><div class="jobs">${[...(byDay.get(d)?.values() || [])].map(({ job: j, crewId }) =>
-      `<div class="wall-job" style="--crew:${color.get(crewId) || '#8b959a'}"><b>${esc(j.jobNo || 'No job #')}</b> ${esc(j.customer || j.agency || '')}</div>`).join('')}</div></div>`).join('');
+      `<div class="wall-job" style="--crew:${color.get(crewId) || '#8b959a'}"><b>${esc(j.jobNo || 'No job #')}</b> ${esc(j.customer || j.agency || '')}</div>`).join('')}</div><div class="wall-off">${offRow(d)}</div></div>`).join('');
     fit();
   }
 

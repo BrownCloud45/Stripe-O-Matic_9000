@@ -15,7 +15,7 @@ export class Schedule {
   constructor(store) { this.store = store; }
   get data() {
     const s = (this.store.data.schedule ||= {});
-    for (const k of [...KINDS, 'bookings']) s[k] ||= [];
+    for (const k of [...KINDS, 'bookings', 'timeOff']) s[k] ||= [];
     return s;
   }
   job(id) { return id ? this.store.data.jobs.find(j => j.id === id) || null : null; }
@@ -28,11 +28,12 @@ export class Schedule {
 
   /** Everything the board needs. Bookings are limited to those working between `from` and `to`. */
   board({ from, to } = {}) {
-    const { crews, people, equipment, materials, bookings } = this.data;
+    const { crews, people, equipment, materials, bookings, timeOff } = this.data;
     const views = bookings.map(b => this.view(b));
     const booked = new Set(bookings.map(b => b.jobId).filter(Boolean));
     return {
       crews, people, equipment, materials, planned: plannedMaterial(views),
+      timeOff: timeOff.filter(t => (!to || t.from <= to) && (!from || t.to >= from)),
       bookings: views.filter(b => (!to || b.start <= to) && (!from || b.end >= from)).sort((a, b) => a.start.localeCompare(b.start) || (a.time || '99').localeCompare(b.time || '99')),
       unscheduled: this.store.data.jobs.filter(j => !booked.has(j.id) && !DONE.includes(j.status)).map(j => this.store.jobSummary(j))
         .sort((a, b) => (a.date || '9999').localeCompare(b.date || '9999')),
@@ -148,7 +149,28 @@ export class Schedule {
     const uses = { crews: b => b.crewId === id, people: b => b.peopleIds.includes(id), equipment: b => b.equipmentIds.includes(id), materials: b => b.materials.some(m => m.materialId === id) }[kind];
     if (this.data.bookings.some(uses)) throw httpError(409, `${r.name} is on the schedule. Untick Active to hide it and keep its history.`);
     if (kind === 'crews') for (const p of this.data.people) if (p.crewId === id) p.crewId = null;
+    if (kind === 'people') this.data.timeOff = this.data.timeOff.filter(t => t.personId !== id);
     this.data[kind] = this.data[kind].filter(x => x !== r);
+    this.store.save();
+  }
+
+  // ---------- crew members' time off (first and last day, inclusive) ----------
+  saveTimeOff(body, id = null) {
+    const t = id ? this.data.timeOff.find(x => x.id === id) : { id: uid() };
+    if (!t) throw httpError(404, 'That time off was removed. Reload the page.');
+    const m = { ...t, ...body };
+    if (!this.data.people.some(p => p.id === m.personId)) throw httpError(400, 'Pick a crew member.');
+    if (!isDate(m.from)) throw httpError(400, 'Pick the first day off.');
+    const to = m.to || m.from;
+    if (!isDate(to)) throw httpError(400, 'Pick the last day off.');
+    if (to < m.from) throw httpError(400, 'The last day off is before the first.');
+    Object.assign(t, { personId: m.personId, from: m.from, to, note: str(m.note) });
+    if (!id) this.data.timeOff.push(t);
+    this.store.save();
+    return t;
+  }
+  removeTimeOff(id) {
+    this.data.timeOff = this.data.timeOff.filter(t => t.id !== id);
     this.store.save();
   }
 }
@@ -161,6 +183,9 @@ export function scheduleRoutes(app, store, wrap) {
   app.post('/api/schedule/bookings', wrap((req, res) => res.status(201).json(s.create(req.body || {}, req.user))));
   app.put('/api/schedule/bookings/:id', wrap((req, res) => res.json(s.update(req.params.id, req.body || {}))));
   app.delete('/api/schedule/bookings/:id', wrap((req, res) => { s.remove(req.params.id); res.json({ ok: true }); }));
+  app.post('/api/schedule/time-off', wrap((req, res) => res.status(201).json(s.saveTimeOff(req.body || {}))));
+  app.put('/api/schedule/time-off/:id', wrap((req, res) => res.json(s.saveTimeOff(req.body || {}, req.params.id))));
+  app.delete('/api/schedule/time-off/:id', wrap((req, res) => { s.removeTimeOff(req.params.id); res.json({ ok: true }); }));
   for (const kind of KINDS) {
     app.post(`/api/schedule/${kind}`, wrap((req, res) => res.status(201).json(s.saveResource(kind, req.body || {}))));
     app.put(`/api/schedule/${kind}/:id`, wrap((req, res) => res.json(s.saveResource(kind, req.body || {}, req.params.id))));
