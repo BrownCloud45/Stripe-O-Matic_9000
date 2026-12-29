@@ -5,4 +5,5 @@ data/backups/
 data/icons/
 data/templates/
 data/plans/
+data/jobdocs/
 data/*.tmp

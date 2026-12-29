@@ -3,6 +3,7 @@ import { renderQuoteLog } from './views/quotelog.js';
 import { renderBids } from './views/bids.js';
 import { renderCalendar } from './views/calendar.js';
 import { renderJobs, renderJob } from './views/jobs.js';
+import { renderPm } from './views/pm.js';
 import { renderProjects } from './views/projects.js';
 import { renderTakeoff } from './views/takeoff.js';
 import { renderQuote } from './views/quote.js';
@@ -18,7 +19,7 @@ async function route() {
   const hash = location.hash || '#/bids';
   let [, view, id] = hash.split('/');
   // office accounts work in the Bid Schedule, Calendar, Jobs and the Quote Log; estimating pages are for estimators
-  if (office && !['bids', 'calendar', 'jobs', 'logs', 'help'].includes(view)) { location.replace('#/bids'); return; }
+  if (office && !['bids', 'calendar', 'jobs', 'pm', 'logs', 'help'].includes(view)) { location.replace('#/bids'); return; }
   if (cleanup) { try { await cleanup(); } catch (e) { console.error(e); } cleanup = null; }
   app.innerHTML = '';
   // fresh container per view so event listeners never leak between pages
@@ -71,6 +72,9 @@ async function route() {
         break;
       case 'jobs':
         cleanup = id ? await renderJob(root, id) : await renderJobs(root);
+        break;
+      case 'pm':
+        cleanup = await renderPm(root, id);
         break;
       case 'logs':
         cleanup = await renderQuoteLog(root, id);
