@@ -23,7 +23,7 @@ export async function bookingForm(b = {}) {
   const people = board.people.filter(p => p.active || b.peopleIds?.includes(p.id));
   const mats = (b.materials || []).map(m => ({ ...m }));
   const stock = board.materials.filter(m => m.active || mats.some(x => x.materialId === m.id));
-  const checks = (name, list, on, none) => (list.length ? `<div class="sch-gear">${list.map(e => `<label class="check"><input type="checkbox" name="${name}" value="${e.id}" ${on?.includes(e.id) ? 'checked' : ''}> ${esc(e.name)}</label>`).join('')}</div>` : `<span class="help-text">${none}</span>`);
+  const checks = (name, list, on, none) => (list.length ? `${list.length > 15 ? `<input class="input sch-find" type="search" data-find placeholder="Find…" aria-label="Find in this list">` : ''}<div class="sch-gear">${list.map(e => `<label class="check"><input type="checkbox" name="${name}" value="${e.id}" ${on?.includes(e.id) ? 'checked' : ''}> ${esc(e.name)}</label>`).join('')}</div>` : `<span class="help-text">${none}</span>`);
   const block = !!(b.id && !b.jobId);
   const start = b.start || today();
   const opt = (v, l, on) => `<option value="${esc(v)}" ${on ? 'selected' : ''}>${esc(l)}</option>`;
@@ -64,6 +64,13 @@ export async function bookingForm(b = {}) {
     submitLabel: b.id ? 'Save' : 'Schedule',
     onOpen: (form, close) => {
       const info = form.querySelector('#bk-info');
+      // long lists: ticked ones first, and a search box that never hides a ticked one
+      form.querySelectorAll('[data-find]').forEach(f => {
+        const box = f.nextElementSibling, all = [...box.children];
+        box.prepend(...all.filter(l => l.firstElementChild.checked));
+        f.addEventListener('input', e => { e.stopPropagation(); const q = f.value.trim().toLowerCase(); for (const l of all) l.hidden = !!q && !l.firstElementChild.checked && !l.textContent.toLowerCase().includes(q); });
+        f.addEventListener('keydown', e => { if (e.key === 'Enter') e.preventDefault(); });
+      });
       const refresh = () => {
         const v = read(form);
         const team = people.filter(p => p.active && v.crewId && p.crewId === v.crewId).map(p => p.name);
@@ -190,10 +197,13 @@ export async function renderSchedule(root) {
     const inRow = e => !!e.truck === trucks;
     const what = isCrew ? 'crews' : trucks ? 'trucks' : 'equipment';
     const uses = (b, r) => (isCrew ? b.crewId === r.id : b.equipmentIds.includes(r.id));
-    const list = (isCrew ? crews : equipment.filter(inRow)).filter(r => r.active || bookings.some(b => uses(b, r)));
+    const every = (isCrew ? crews : equipment.filter(inRow)).filter(r => r.active || bookings.some(b => uses(b, r)));
+    // a company can own hundreds of small tools; show the booked ones and offer the rest
+    const long = !isCrew && every.length > 40;
+    const list = long && !S.all ? every.filter(r => bookings.some(b => uses(b, r))) : every;
     // work without a crew (or without equipment) stays visible in its own row
     const loose = bookings.filter(b => (isCrew ? !b.crewId : !b.equipmentIds.some(id => inRow(equipment.find(e => e.id === id)))));
-    const rows = [...(isCrew || loose.length ? [{ id: '', name: isCrew ? 'No crew yet' : `No ${what}`, none: true }] : []), ...list];
+    const rows = [...(isCrew || loose.length || !list.length ? [{ id: '', name: isCrew ? 'No crew yet' : `No ${what}`, none: true }] : []), ...list];
     const sub = r => (r.none ? '' : isCrew ? people.filter(p => p.active && p.crewId === r.id).map(p => p.name).join(', ') : r.unitNo ? 'Unit ' + r.unitNo : '');
     const onDay = new Map(days.map(d => [d, []]));
     for (const b of bookings) for (const d of bookingDates(b)) onDay.get(d)?.push(b);
@@ -204,7 +214,8 @@ export async function renderSchedule(root) {
     const at = $('.sched-scroll'), [x, y] = at ? [at.scrollLeft, at.scrollTop] : [0, 0];
     $('#board').innerHTML = `<div class="sched-scroll"><table class="sched w${S.weeks}"><thead><tr><th class="res">${isCrew ? 'CREW' : what.toUpperCase()}</th>${days.map(d => `<th class="${isWeekend(d) ? 'wknd' : ''} ${d === t ? 'today' : ''}">${show(d, { weekday: 'short' })}<b>${show(d, { month: 'numeric', day: 'numeric' })}</b></th>`).join('')}</tr></thead>
       <tbody>${rows.map(r => `<tr><th class="res" scope="row">${r.color && isCrew ? `<i style="background:${r.color}"></i>` : ''}<b>${esc(r.name)}</b>${sub(r) ? `<small>${esc(sub(r))}</small>` : ''}</th>${days.map(d => cell(r, d)).join('')}</tr>`).join('')}</tbody></table></div>
-      ${list.length ? '' : `<div class="empty"><h3>No ${what} yet</h3><p>Add your ${what} to start assigning work.</p><a class="btn primary" href="#/schedule/resources">Add ${what}</a></div>`}`;
+      ${long ? `<div class="table-foot no-print"><span>${S.all ? `All ${every.length} ${what}` : `Showing the ${list.length} booked in these weeks, of ${every.length} ${what}`}</span><button type="button" class="btn sm" data-act="all">${S.all ? 'Show booked only' : 'Show all'}</button></div>` : ''}
+      ${every.length ? '' : `<div class="empty"><h3>No ${what} yet</h3><p>Add your ${what} to start assigning work.</p><a class="btn primary" href="#/schedule/resources">Add ${what}</a></div>`}`;
     $('.sched-scroll').scrollTo(x, y); // stay put after a change
     renderSide(unscheduled);
   }
@@ -268,6 +279,7 @@ export async function renderSchedule(root) {
     if (e.target.closest('[data-add]')) { const { day, row } = e.target.closest('td').dataset; open({ start: day, ...(S.rows === 'crews' ? { crewId: row } : { equipmentIds: row ? [row] : [] }) }); return; }
     const act = e.target.closest('[data-act]')?.dataset.act;
     if (act === 'add') open({});
+    if (act === 'all') { S.all = !S.all; render(); }
     if (act === 'print') window.print();
   });
   root.addEventListener('input', e => { if (e.target.id === 'uq') { S.q = e.target.value; renderSide(); } });

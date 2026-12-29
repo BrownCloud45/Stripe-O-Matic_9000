@@ -12,6 +12,7 @@ import { quoteLogFromWorkbook, quoteLogWorkbook } from './quotelog-xlsx.js';
 import { itemsToCsv, csvToItems, itemsFromWorkbook } from './items-io.js';
 import { scheduleRoutes } from './schedule.js';
 import { registerPm } from './pm.js';
+import { listRoutes } from './lists.js';
 import { createAuth, requireAdminUser, publicUser } from './auth.js';
 import crypto from 'node:crypto';
 import { Worker } from 'node:worker_threads';
@@ -431,6 +432,9 @@ app.get('/api/jobs/:id/work-order.xlsx', wrap(async (req, res) => {
 }));
 // ---------- job schedule (crews, equipment, bookings) ----------
 scheduleRoutes(app, store, wrap);
+
+// ---------- company lists (Admin: crew, equipment, material, vendors, customer contacts) ----------
+listRoutes(app, store, wrap);
 
 // ---------- project management ----------
 registerPm(app, { store, dataDir: DATA, wrap });

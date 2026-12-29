@@ -76,6 +76,8 @@ export async function renderHelp(root) {
   <h2>8. Project Mgmt — running a won job</h2>
   <p>Mark the quote <b>Won</b>, then <b>Project Mgmt → Set up</b>. Each job has a setup checklist, contacts, documents, RFIs, submittals, transmittals, change orders and costs, and the list page shows what needs action. RFIs, submittals, transmittals and change orders print on the company letterhead.</p>
 
+  <h2>Admin lists</h2>
+  <p><b>Admin</b> opens an overview of the company lists: item catalog, crew, equipment, material, approved vendors and customer contacts. <b>Import spreadsheet</b> takes an Excel (.xlsx) or CSV file, matches its headings, and shows which rows are new, updated or skipped before anything is saved. Importing the same list again updates it: people, material and vendors match by name, equipment by unit number, and contacts by name and company (or by email when there is no name). Blank cells never erase anything. Crew, equipment and material are the same records the Job Schedule uses. Approved vendors are suggested on job costs, and customer contacts can be picked when you add a contact to a job.</p>
   <h2>Item catalog</h2>
   <p>Admin → Item catalog holds the details estimators measure (no prices). <b>Clear catalog</b> deletes every item so you can start over — type CLEAR to confirm. A copy of the old catalog is saved in the server's <code>data/backups</code> folder, and take-offs keep their measurements; details that are no longer in the catalog show as <i>not in catalog</i> until an item with the same code is added back.</p>
   </div></div>`;

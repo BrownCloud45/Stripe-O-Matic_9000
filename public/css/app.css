@@ -790,3 +790,24 @@ path.mk-sel { filter: drop-shadow(0 0 2px #fff) drop-shadow(0 0 4px #00b3ff); }
 .pm-sign { display: grid; grid-template-columns: 2fr 1fr; gap: 30px; margin-top: 44px; }
 .pm-sign u { display: block; border-bottom: 1px solid #000; margin-bottom: 4px; }
 @media (max-width: 1600px) { .app-header { gap: 16px; } .primary-nav { gap: 14px; margin-left: 4px; } .app-header .org { display: none; } }
+
+/* ---------- Admin overview, company lists and their import ---------- */
+.breadcrumb a { color: inherit; }
+.admin-nav { display: flex; flex-wrap: wrap; width: fit-content; margin-bottom: 20px; }
+.admin-nav a { padding: 6px 11px; border-radius: 5px; color: var(--muted); font-weight: 500; font-size: 12.5px; text-decoration: none; }
+.admin-nav a:hover { color: var(--text); } .admin-nav a.on { background: var(--ink-900); color: #fff; }
+.admin-h { font-size: 15px; font-weight: 600; margin: 26px 0 12px; }
+.admin-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
+.admin-cards .card { padding: 18px 20px; color: inherit; text-decoration: none; display: grid; grid-template-columns: 1fr auto; gap: 8px; align-content: start; }
+.admin-cards .card:hover, .admin-cards .card:focus-visible { border-color: var(--ink-900); }
+.admin-cards b { font-size: 14px; font-weight: 600; } .admin-cards .n { font-family: var(--mono); } .admin-cards p { grid-column: 1 / -1; margin: 0; color: var(--muted); }
+.list-t th { white-space: nowrap; } .list-t th:first-child, .list-t td:first-child { width: 20px; padding-right: 0; }
+.list-t tr.off td { color: var(--muted); } .list-t a { color: inherit; }
+.modal.im-modal { width: min(1080px, 100%) !important; }
+.im { display: flex; flex-direction: column; gap: 14px; }
+.im-map { border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; } .im-map summary { cursor: pointer; font-weight: 500; }
+.im-map summary .muted { font-weight: 400; margin-left: 6px; }
+.im-cols { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px 14px; margin-top: 12px; }
+.im-cols label span { display: block; font-size: 12px; margin-bottom: 4px; } .im-cols .input { height: 32px; }
+.im-rows { border: 1px solid var(--line); border-radius: 8px; overflow: auto; max-height: 42vh; min-height: 120px; }
+.im-rows td { vertical-align: top !important; } .im-rows .pill { white-space: nowrap; }

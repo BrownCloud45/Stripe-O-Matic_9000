@@ -1033,9 +1033,9 @@ export async function renderTakeoff(root, id, mode = 'aerial') {
     if (String(text || '').trim()) return 'No matching details';
     const auto = state.items.filter(i => i.active && i.auto).length;
     const inactive = state.items.filter(i => !i.active).length;
-    if (!state.items.length) return 'The item catalog is empty. Add items in Admin → Items.';
+    if (!state.items.length) return 'The item catalog is empty. Add items in Admin → Item catalog.';
     const why = [auto && `${auto} marked <b>Calculated automatically</b>`, inactive && `${inactive} inactive`].filter(Boolean).join(' and ');
-    return `No drawable details. The catalog has ${state.items.length} item${state.items.length === 1 ? '' : 's'}${why ? `: ${why}` : ''}. Those are hidden here. In Admin → Items, turn off <b>Calculated automatically</b> (or mark the item active) for anything you draw.`;
+    return `No drawable details. The catalog has ${state.items.length} item${state.items.length === 1 ? '' : 's'}${why ? `: ${why}` : ''}. Those are hidden here. In Admin → Item catalog, turn off <b>Calculated automatically</b> (or mark the item active) for anything you draw.`;
   }
   function itemThumb(i, size = 28) {
     return i.icon

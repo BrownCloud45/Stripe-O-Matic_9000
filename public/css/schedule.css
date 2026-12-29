@@ -34,6 +34,8 @@ table.sched.w1 { min-width: 900px; } table.sched.w2 { min-width: 1650px; } table
 .un-job { text-align: left; border: 1px solid var(--line); border-radius: 7px; background: var(--surface); padding: 8px 10px; cursor: grab; flex: none; }
 .un-job:hover { border-color: var(--muted); } .un-job b { display: block; font-weight: 500; margin: 2px 0; } .un-job small { color: var(--muted); }
 .sch-form { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.sch-find { height: 32px; margin-bottom: 4px; }
+.sch-gear label[hidden] { display: none; }
 .sch-gear { display: flex; flex-wrap: wrap; gap: 8px 18px; max-height: 120px; overflow: auto; }
 .mat-row { display: grid; grid-template-columns: 1fr 110px 30px; gap: 8px; align-items: center; margin-bottom: 8px; }
 /* crews & resources */

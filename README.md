@@ -158,9 +158,22 @@ The schedule options add these automatically:
 
 Pricing, sliding-scale prices and minimum charges were removed in version 10 (pricing moves to its own module). The first start after updating keeps a copy of the old database in `data/backups/db-before-pricing-removal-….json`.
 
+## Admin lists
+
+**Admin** opens an overview, with a sub-page for each list: item catalog, crew, equipment, material, approved vendors and customer contacts.
+
+* **Import spreadsheet** reads `.xlsx` or CSV. It finds the heading row, matches common headings (change any match in the preview), and shows new, updated and skipped rows before saving. First/last name, year/make/model and street/city/state/ZIP columns are joined.
+* **Importing again updates.** Crew match by name (or employee #), equipment by unit #, material and vendors by name, contacts by name and company (or by email when there is no name). Blank cells and rows missing from the file change nothing.
+* **Crew sheets with trucks.** A row holding only a truck goes to the person above it, `101 | 102` is two trucks, and a line such as *YARD CREW* sets the group. Units not on the equipment list are added. A truck can be assigned to several people. If the file lists trucks for someone, they replace that person's old ones.
+* **Contacts without a name** are told apart by email, so one company can have several addresses.
+* **Shared records.** Crew, equipment and material are the Job Schedule's own records. Vendors are suggested on job costs, and contacts can be picked in Project Mgmt.
+* A copy of the lists goes to `data/backups/lists-….json` before each import or bulk delete (the last 30 are kept).
+
+Only administrators can change these lists here. Fields and accepted headings are defined in `public/js/lists.js`.
+
 ## Updating the catalog from a workbook
 
-Use Admin → **Import workbook** and choose any estimating workbook. It reads the `ITEMS` tab: new codes are added and RPM spacing is updated for codes the app already has. **Import / Export CSV** handles bulk edits in Excel.
+Use Admin → Item catalog → **Import workbook** and choose any estimating workbook. It reads the `ITEMS` tab: new codes are added and RPM spacing is updated for codes the app already has. **Import / Export CSV** handles bulk edits in Excel.
 
 ## Files
 
