@@ -46,7 +46,7 @@ Everyone has their own account (roles: Estimator, Office, Administrator). Userna
 | **Bid Schedule** (home page) | The shared bid schedule: due dates, times, PM, job, agency, resource, engineer's estimate, PCI quote, low bidder, low sub and notes, grouped by day. Click a job description to start or open its quote. *Summary* shows quotes and wins by PM. Administrators can import the bid schedule workbook (`PCI_Estimating_Bid Schedule.xlsx`). |
 | **Calendar** | Each user's bid due dates and meetings from the Bid Schedule, plus their own events. There's also a private subscribe link for Outlook or phone calendars. |
 | **Projects** | List of quotes with status (Draft / Submitted / Won / Lost). New, duplicate, delete. |
-| **Take-off** (aerial) | Search a location, pick a detail and draw on imagery or maps. Lines are LF, areas are SF, clicks are EA. Measurements are grouped by bid schedule: **+ Schedule** adds one, right-click a tab to rename / remove it, right-click a measurement or detail to move it to another schedule. |
+| **Aerial** | Search a location, pick a detail and draw on imagery or maps. Lines are LF, areas are SF, clicks are EA. Measurements are grouped by bid schedule: **+ Schedule** adds one, right-click a tab to rename / remove it, right-click a measurement or detail to move it to another schedule. |
 | **Plans** | Upload PDF, DWG or DXF plans and take off on the sheets with the same tools, items and bid schedules. DWG/DXF drawings are plotted from model space at their real units, so their scale is set automatically; PDF sheets get their scale set per sheet. |
 | **Quantities** | Every take-off measurement in a spreadsheet-style table: edit schedule, detail, location, multiplier, quantity and note in place; add typed-in rows (negative to deduct); move rows between bid schedules; per-schedule totals; CSV export. |
 | **Quote** | Header, bid schedules (lump sum or itemized), other bid items such as mobilization and traffic control, the addenda acknowledgement (pick 1–10), and the inclusions/exclusions text. Downloads as Excel; prints to PDF. |
@@ -102,7 +102,7 @@ Click your initials (top right) or the gear in the take-off rail. Saved with you
 
 ## PDF plans
 
-Take-off → **Plans** → *Upload PDF plans…* (multi-page sets are fine). The sheet replaces the aerial; the same tools, menus and items work on it, and sheet measurements roll into the same schedules and quote as map measurements.
+Aerial → **Plans** → *Upload PDF plans…* (multi-page sets are fine). The sheet replaces the aerial; the same tools, menus and items work on it, and sheet measurements roll into the same schedules and quote as map measurements.
 
 * **Set scale** on each sheet before measuring: pick the printed scale (engineering 1" = 10'…200', architectural 1/16"…1" = 1'-0", or custom), or **Measure** a known dimension and type its length (e.g. `400`, `12'6"`). Tick *Apply to every sheet* for sets drawn at one scale. Printed scales assume full-size PDFs; for half-size sets, measure.
 * Changing a sheet's scale re-calculates everything already drawn on it.
